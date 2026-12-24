@@ -1,0 +1,305 @@
+.kkb.kkb-widget {
+    box-sizing: border-box;
+    container-type: inline-size;
+    color: var(--kkb-ink, #242927);
+    font-size: 16px;
+    line-height: 1.5;
+    margin-block: 0 24px;
+    overflow-wrap: anywhere;
+}
+
+.kkb-widget > h2 {
+    margin: 0 0 12px;
+    padding-block-start: 8px;
+    border-block-start: 2px solid var(--kkb-green, #245649);
+    font: 600 clamp(20px, 3cqi, 28px) / 1.2 var(--kkb-serif, Georgia, serif);
+}
+
+.kkb-widget :is(h3, p, blockquote) {
+    color: inherit;
+    margin: 0;
+}
+
+.kkb-widget h3 {
+    font: 600 18px / 1.25 var(--kkb-serif, Georgia, serif);
+}
+
+.kkb-widget a {
+    color: var(--kkb-green, #245649);
+    text-decoration: underline;
+    text-underline-offset: .18em;
+}
+
+.kkb-widget a:hover {
+    color: var(--kkb-green-deep, #173c33);
+    text-decoration-thickness: .14em;
+}
+
+.kkb-widget :is(a, button, input):focus-visible {
+    outline: 2px solid var(--kkb-green, #245649);
+    outline-offset: 3px;
+}
+
+.kkb-widget :is(.kkb-widget-rows, .kkb-widget-grid, .kkb-widget-comments, .kkb-widget-topics) {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.kkb-widget :is(.kkb-widget-rows, .kkb-widget-grid, .kkb-widget-comments, .kkb-widget-topics) > li {
+    margin: 0;
+    min-inline-size: 0;
+}
+
+.kkb-widget .kkb-widget-meta {
+    color: var(--kkb-muted, #565f57);
+    font: 400 .875em / 1.4 system-ui, sans-serif;
+}
+
+.kkb-widget .kkb-widget-row {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 2.5px 15px;
+    padding: 8px 0;
+    border-block-end: 1px solid var(--kkb-line, #d6dacd);
+}
+
+.kkb-widget .kkb-widget-hero {
+    display: grid;
+    overflow: hidden;
+    border: 1px solid var(--kkb-line, #d6dacd);
+    border-block-start: 3px solid var(--kkb-green, #245649);
+    border-radius: 6px;
+    background: var(--kkb-paper, #faf8f3);
+}
+
+.kkb-widget .kkb-widget-hero-copy {
+    display: grid;
+    align-content: center;
+    justify-items: start;
+    gap: 10px;
+    padding: clamp(16px, 4cqi, 40px);
+}
+
+.kkb-widget h2.kkb-widget-eyebrow {
+    margin: 0;
+    color: var(--kkb-muted, #565f57);
+    font: 650 .875em / 1.35 system-ui, sans-serif;
+}
+
+.kkb-widget h3.kkb-widget-hero-title {
+    font-size: clamp(24px, 6cqi, 48px);
+    line-height: 1.1;
+}
+
+.kkb-widget .kkb-widget-hero .kkb-widget-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 3px 12px;
+}
+
+.kkb-widget .kkb-widget-cover {
+    display: block;
+    inline-size: 100%;
+    aspect-ratio: 16 / 10;
+    object-fit: cover;
+    background: var(--kkb-leaf, #e4ecdc);
+}
+
+.kkb-widget .kkb-widget-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr));
+    gap: 12px;
+}
+
+.kkb-widget .kkb-widget-card {
+    display: grid;
+    align-content: start;
+    block-size: 100%;
+    border: 1px solid var(--kkb-line, #d6dacd);
+    border-radius: 6px;
+    background: var(--kkb-white, #fffefa);
+}
+
+.kkb-widget .kkb-widget-card img {
+    border-radius: 6px 6px 0 0;
+}
+
+.kkb-widget .kkb-widget-card-copy {
+    display: grid;
+    gap: 5px;
+    padding: 12px;
+}
+
+.kkb-widget .kkb-widget-series {
+    margin: 8px 0 0;
+    padding-inline-start: 24px;
+    list-style: decimal outside;
+}
+
+.kkb-widget .kkb-widget-series > li {
+    padding: 6px 0 6px 4px;
+    border-block-end: 1px solid var(--kkb-line, #d6dacd);
+}
+
+.kkb-widget .kkb-widget-series > li::marker {
+    color: var(--kkb-green, #245649);
+    font-weight: 700;
+}
+
+.kkb-widget .kkb-widget-profile {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 12px;
+    background: var(--kkb-paper, #faf8f3);
+}
+
+.kkb-widget .kkb-widget-profile p {
+    margin-block-start: 4px;
+}
+
+.kkb-widget .kkb-widget-portrait {
+    flex: none;
+    inline-size: min(60px, 23%);
+    aspect-ratio: 1;
+    object-fit: cover;
+    border-radius: 50%;
+}
+
+.kkb-widget .kkb-widget-categories {
+    padding-inline-start: 10px;
+    margin: 3px 0;
+    border-inline-start: 1px solid var(--kkb-line, #d6dacd);
+    list-style: none;
+}
+
+.kkb-widget .kkb-widget-categories > li {
+    margin: 0 0 4px;
+}
+
+.kkb-widget .kkb-widget-topics {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.kkb-widget .kkb-widget-topics a {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 4px;
+    padding: 3.5px 8px;
+    border: 1px solid var(--kkb-line, #d6dacd);
+    border-radius: 16px;
+    background: var(--kkb-leaf, #e4ecdc);
+}
+
+.kkb-widget .kkb-widget-count {
+    color: var(--kkb-muted, #565f57);
+    font-size: .85em;
+}
+
+.kkb-widget .kkb-widget-form {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: end;
+}
+
+.kkb-widget .kkb-widget-form label {
+    display: grid;
+    flex: 1 1 160px;
+    gap: 4px;
+    min-inline-size: 0;
+}
+
+.kkb-widget .kkb-widget-form input {
+    inline-size: 100%;
+    min-block-size: 44px;
+    border: 1px solid var(--kkb-muted, #565f57);
+    border-radius: 4px;
+    padding: 7px 8px;
+    background: var(--kkb-white, #fffefa);
+    color: var(--kkb-ink, #242927);
+    font: inherit;
+}
+
+.kkb-widget .kkb-widget-form button,
+.kkb-widget .kkb-widget-action {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-block-size: 44px;
+    padding: 6.5px 12px;
+    border: 1px solid var(--kkb-green, #245649);
+    border-radius: 4px;
+    background: var(--kkb-green, #245649);
+    color: #fff;
+    font: inherit;
+    text-transform: none;
+}
+
+.kkb-widget .kkb-widget-form button:hover,
+.kkb-widget .kkb-widget-action:hover {
+    background: var(--kkb-green-deep, #173c33);
+    color: #fff;
+}
+
+.kkb-widget .kkb-widget-comments {
+    display: grid;
+    gap: 8px;
+}
+
+.kkb-widget .kkb-widget-comments > li {
+    padding: 9px 12px;
+    border-inline-start: 2px solid var(--kkb-line, #d6dacd);
+    background: var(--kkb-paper, #faf8f3);
+}
+
+.kkb-widget .kkb-widget-comments blockquote {
+    padding: 0;
+    border: 0;
+    font: inherit;
+}
+
+.kkb-widget .kkb-widget-comments .kkb-widget-meta {
+    margin: 3.5px 0;
+}
+
+.kkb-widget--shop > p {
+    margin-block-end: 10px;
+}
+
+.kkb-widget .kkb-widget-product-image {
+    display: block;
+    inline-size: 100%;
+    aspect-ratio: 4 / 3;
+    object-fit: contain;
+    padding: 6px;
+    background: #fff;
+}
+
+.kkb-widget .kkb-widget-price {
+    font-weight: 650;
+}
+
+@container (min-width: 520px) {
+    .kkb-widget .kkb-widget-hero--media {
+        grid-template-columns: minmax(0, 1fr) minmax(0, .9fr);
+    }
+
+    .kkb-widget .kkb-widget-hero .kkb-widget-cover {
+        min-block-size: 100%;
+        aspect-ratio: auto;
+    }
+}
+
+.kkb-widget--shop .kkb-widget-grid {
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 200px), 1fr));
+}
+
+.kkb-widget--shop .kkb-widget-card {
+    max-width: 320px;
+}

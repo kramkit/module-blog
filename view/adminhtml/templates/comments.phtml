@@ -1,0 +1,94 @@
+<?php
+/** @var \KramKit\Blog\Block\Adminhtml\Studio $block */
+$filter = $block->commentStatus();
+$results = $block->comments();
+$statuses = ['' => __('All comments'), 'pending' => __('Pending'), 'approved' => __('Approved'), 'rejected' => __('Rejected')];
+$actions = ['pending' => __('Return to pending'), 'approved' => __('Approve'), 'rejected' => __('Reject'), 'delete' => __('Delete')];
+$storeNames = $block->storeOptions();
+$canRead = $block->can('studio');
+$page = $block->pageNumber();
+$pages = $block->pageCount((int) $results['total']);
+?>
+<div class="kkb-heading">
+    <div><h1><?= $block->escapeHtml(__('Comments')) ?></h1>
+        <p><?= $block->escapeHtml(__('Review new comments, moderate published discussions and reply to readers.')) ?></p></div>
+</div>
+<nav class="kkb-tabs" aria-label="<?= $block->escapeHtmlAttr(__('Comment status')) ?>">
+    <?php foreach ($statuses as $key => $label): ?>
+        <a href="<?= $block->escapeUrl($block->url('comment/index', ['_query' => ['filter' => $key]])) ?>"
+            <?= $key === $filter ? 'aria-current="page"' : '' ?>><?= $block->escapeHtml($label) ?></a>
+    <?php endforeach; ?>
+</nav>
+<div class="kkb-comment-list">
+    <?php if (!$results['items']): ?><p class="kkb-card kkb-empty"><?= $block->escapeHtml(__('No comments in this queue.')) ?></p><?php endif; ?>
+    <?php foreach ($results['items'] as $comment): ?>
+        <?php
+        $id = (int) $comment['id'];
+        $status = $comment['status'];
+        $params = ['id' => $id, '_query' => ['filter' => $filter]];
+        ?>
+        <article class="kkb-card kkb-panel kkb-comment">
+            <div class="kkb-section-heading">
+                <div><h2><?= $block->escapeHtml($comment['name']) ?></h2>
+                    <p class="kkb-muted">
+                        <?php if ($canRead): ?><a href="<?= $block->escapeUrl($block->url('post/edit', ['id' => $comment['post_id']])) ?>"><?= $block->escapeHtml($comment['post_title']) ?></a>
+                        <?php else: ?><?= $block->escapeHtml($comment['post_title']) ?><?php endif; ?>
+                        · <?= $block->escapeHtml($storeNames[$comment['store_id']] ?? '#' . $comment['store_id']) ?>
+                        · <?= $block->escapeHtml(__('%1 UTC', $block->displayDate($comment['created_at']))) ?>
+                        <?php if ($comment['parent_id']): ?> · <?= $block->escapeHtml(__('Reply to #%1', $comment['parent_id'])) ?><?php endif; ?>
+                    </p>
+                </div>
+                <span class="kkb-state kkb-state-<?= $block->escapeHtmlAttr($status) ?>"><?= $block->escapeHtml($statuses[$status] ?? $status) ?></span>
+            </div>
+            <p class="kkb-comment-body"><?= $block->escapeHtml($comment['body']) ?></p>
+            <div class="kkb-comment-actions">
+                <?php foreach ($actions as $choice => $label): ?>
+                    <?php if ($choice === $status) { continue; } ?>
+                    <form method="post" action="<?= $block->escapeUrl($block->url('comment/moderate', $params)) ?>"
+                          <?php if ($choice === 'delete'): ?>data-confirm="<?= $block->escapeHtmlAttr(__('Permanently delete this comment?')) ?>"<?php endif; ?>>
+                        <input type="hidden" name="form_key" value="<?= $block->escapeHtmlAttr($block->formKey()) ?>">
+                        <input type="hidden" name="status" value="<?= $block->escapeHtmlAttr($choice) ?>">
+                        <button class="kkb-button <?= $choice === 'delete' ? 'kkb-danger' : '' ?>" type="submit"><?= $block->escapeHtml($label) ?></button>
+                    </form>
+                <?php endforeach; ?>
+            </div>
+            <details class="kkb-comment-detail">
+                <summary><?= $block->escapeHtml(__('Edit comment')) ?></summary>
+                <form method="post" action="<?= $block->escapeUrl($block->url('comment/edit', $params)) ?>">
+                    <input type="hidden" name="form_key" value="<?= $block->escapeHtmlAttr($block->formKey()) ?>">
+                    <label class="kkb-field"><span><?= $block->escapeHtml(__('Display name')) ?></span>
+                        <input type="text" name="name" maxlength="100" value="<?= $block->escapeFormValue($comment['name']) ?>" required>
+                    </label>
+                    <label class="kkb-field"><span><?= $block->escapeHtml(__('Comment')) ?></span>
+                        <textarea name="body" maxlength="4000" rows="4" required><?= $block->escapeFormValue($comment['body']) ?></textarea>
+                    </label>
+                    <button class="kkb-button" type="submit"><?= $block->escapeHtml(__('Save comment')) ?></button>
+                </form>
+            </details>
+            <?php if ($status === 'approved'): ?>
+                <details class="kkb-comment-detail">
+                    <summary><?= $block->escapeHtml(__('Reply to comment')) ?></summary>
+                    <form method="post" action="<?= $block->escapeUrl($block->url('comment/reply', $params)) ?>">
+                        <input type="hidden" name="form_key" value="<?= $block->escapeHtmlAttr($block->formKey()) ?>">
+                        <label class="kkb-field"><span><?= $block->escapeHtml(__('Reply display name')) ?></span>
+                            <input type="text" name="name" maxlength="100" required>
+                        </label>
+                        <label class="kkb-field"><span><?= $block->escapeHtml(__('Reply')) ?></span>
+                            <textarea name="body" maxlength="4000" rows="4" required></textarea>
+                        </label>
+                        <button class="kkb-button kkb-primary" type="submit"><?= $block->escapeHtml(__('Post reply')) ?></button>
+                    </form>
+                </details>
+            <?php endif; ?>
+        </article>
+    <?php endforeach; ?>
+</div>
+<nav class="kkb-pager kkb-table-footer" aria-label="<?= $block->escapeHtmlAttr(__('Comment pages')) ?>">
+    <?php if ($page > 1): ?>
+        <a href="<?= $block->escapeUrl($block->url('comment/index', ['_query' => ['filter' => $filter, 'p' => min($page - 1, $pages)]])) ?>"><?= $block->escapeHtml(__('Previous')) ?></a>
+    <?php endif; ?>
+    <span><?= $block->escapeHtml(__('Page %1 of %2 · %3 comments', $page, $pages, $results['total'])) ?></span>
+    <?php if ($page < $pages): ?>
+        <a href="<?= $block->escapeUrl($block->url('comment/index', ['_query' => ['filter' => $filter, 'p' => $page + 1]])) ?>"><?= $block->escapeHtml(__('Next')) ?></a>
+    <?php endif; ?>
+</nav>

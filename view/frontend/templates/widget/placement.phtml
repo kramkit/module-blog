@@ -1,0 +1,11 @@
+<?php
+/** @var \KramKit\Blog\Block\Widget\Placement $block */
+$endpoint = $block->endpoint();
+?>
+<?php if ($endpoint !== ''): ?>
+    <div data-kkblog-selection="<?= $block->escapeUrl($endpoint) ?>"
+         data-styles="<?= $block->escapeUrl($block->getViewFileUrl('KramKit_Blog::css/blog.css')) ?>"
+         data-widget-styles="<?= $block->escapeUrl($block->getViewFileUrl('KramKit_Blog::css/widgets.css')) ?>"
+         hidden></div>
+    <script defer src="<?= $block->escapeUrl($block->getViewFileUrl('KramKit_Blog::js/selection.js')) ?>"></script>
+<?php endif; ?>

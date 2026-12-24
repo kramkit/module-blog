@@ -1,0 +1,145 @@
+<?php
+/** @var \KramKit\Blog\Block\Adminhtml\Studio $block */
+$filters = $block->filters();
+$results = $block->posts();
+$storeOptions = $block->storeOptions();
+$statuses = $block->statuses();
+$page = $block->pageNumber();
+$pages = $block->pageCount((int) $results['total']);
+$canBulk = $block->can('publish') || $block->can('delete');
+$sorts = ['updated' => __('Recently updated'), 'schedule' => __('Publish date'), 'expiry' => __('Expiration date'), 'review' => __('Review due date'), 'popular' => __('Most viewed'), 'id' => __('Article ID')];
+?>
+<div class="kkb-heading">
+    <div>
+        <h1><?= $block->escapeHtml(__('Articles')) ?></h1>
+        <p><?= $block->escapeHtml(__('Manage drafts, review work and publish articles across your stores.')) ?></p>
+    </div>
+    <a class="kkb-button kkb-primary" href="<?= $block->escapeUrl($block->url('post/edit')) ?>"><?= $block->escapeHtml(__('New article')) ?></a>
+</div>
+<nav class="kkb-metrics" aria-label="<?= $block->escapeHtmlAttr(__('Filter by workflow')) ?>">
+    <?php foreach ($block->counts() as $status => $total): ?>
+        <?php $query = $block->filterQuery(array_replace($filters, ['status' => $status])); ?>
+        <a class="kkb-metric" href="<?= $block->escapeUrl($block->url('studio/index', ['_query' => $query])) ?>"
+            <?= $filters['status'] === $status ? 'aria-current="page"' : '' ?>>
+            <span><?= $block->escapeHtml($statuses[$status] ?? __('All articles')) ?></span>
+            <strong><?= $block->escapeHtml((string) $total) ?></strong>
+        </a>
+    <?php endforeach; ?>
+</nav>
+<section class="kkb-card" aria-label="<?= $block->escapeHtmlAttr(__('Article library')) ?>">
+    <form class="kkb-filters" action="<?= $block->escapeUrl($block->url('studio/index')) ?>" method="get">
+        <label class="kkb-search"><span><?= $block->escapeHtml(__('Search')) ?></span>
+            <input type="search" name="q" value="<?= $block->escapeHtmlAttr($filters['q']) ?>" placeholder="<?= $block->escapeHtmlAttr(__('Title or article text')) ?>" maxlength="250">
+        </label>
+        <label><span><?= $block->escapeHtml(__('Status')) ?></span>
+            <select name="status">
+                <option value=""><?= $block->escapeHtml(__('Any status')) ?></option>
+                <?php foreach ($statuses as $key => $label): ?>
+                    <option value="<?= $block->escapeHtmlAttr($key) ?>" <?= $filters['status'] === $key ? 'selected' : '' ?>><?= $block->escapeHtml($label) ?></option>
+                <?php endforeach; ?>
+            </select>
+        </label>
+        <label><span><?= $block->escapeHtml(__('Store view')) ?></span>
+            <select name="store_id">
+                <option value=""><?= $block->escapeHtml(__('Any store')) ?></option>
+                <?php foreach ($storeOptions as $id => $label): ?>
+                    <option value="<?= (int) $id ?>" <?= $filters['store_id'] === $id ? 'selected' : '' ?>><?= $block->escapeHtml($label) ?></option>
+                <?php endforeach; ?>
+            </select>
+        </label>
+        <label><span><?= $block->escapeHtml(__('Term')) ?></span>
+            <select name="term_id">
+                <option value="0"><?= $block->escapeHtml(__('Any term')) ?></option>
+                <?php foreach ($block->kinds() as $kind => $label): ?>
+                    <optgroup label="<?= $block->escapeHtmlAttr($label) ?>">
+                        <?php foreach ($block->terms($kind) as $term): ?>
+                            <option value="<?= (int) $term['id'] ?>" <?= $filters['term_id'] === (int) $term['id'] ? 'selected' : '' ?>><?= $block->escapeHtml($term['name']) ?></option>
+                        <?php endforeach; ?>
+                    </optgroup>
+                <?php endforeach; ?>
+            </select>
+        </label>
+        <label><span><?= $block->escapeHtml(__('Sort by')) ?></span>
+            <select name="sort">
+                <?php foreach ($sorts as $key => $label): ?>
+                    <option value="<?= $block->escapeHtmlAttr($key) ?>" <?= $filters['sort'] === $key ? 'selected' : '' ?>><?= $block->escapeHtml($label) ?></option>
+                <?php endforeach; ?>
+            </select>
+        </label>
+        <div class="kkb-filter-actions">
+            <label class="kkb-check"><input type="checkbox" name="featured" value="1" <?= $filters['featured'] === 1 ? 'checked' : '' ?>><?= $block->escapeHtml(__('Featured only')) ?></label>
+            <button type="submit" class="kkb-button"><?= $block->escapeHtml(__('Apply filters')) ?></button>
+            <a href="<?= $block->escapeUrl($block->url('studio/index')) ?>"><?= $block->escapeHtml(__('Clear')) ?></a>
+        </div>
+    </form>
+    <form method="post" action="<?= $block->escapeUrl($block->url('post/bulk')) ?>" data-bulk-form
+          data-bulk-confirm="<?= $block->escapeHtmlAttr(__('Permanently delete the selected articles and their discussion?')) ?>">
+        <input type="hidden" name="form_key" value="<?= $block->escapeHtmlAttr($block->formKey()) ?>">
+        <div class="kkb-table-scroll">
+            <table class="kkb-table">
+                <thead><tr>
+                    <?php if ($canBulk): ?>
+                        <th scope="col" class="kkb-select"><input type="checkbox" data-select-all aria-label="<?= $block->escapeHtmlAttr(__('Select all articles on this page')) ?>"></th>
+                    <?php endif; ?>
+                    <th scope="col"><?= $block->escapeHtml(__('Article')) ?></th>
+                    <th scope="col"><?= $block->escapeHtml(__('Status')) ?></th>
+                    <th scope="col"><?= $block->escapeHtml(__('Store views')) ?></th>
+                    <th scope="col"><?= $block->escapeHtml(__('Publish / review dates (UTC)')) ?></th>
+                    <th scope="col"><?= $block->escapeHtml(__('Views')) ?></th>
+                    <th scope="col"><?= $block->escapeHtml(__('Actions')) ?></th>
+                </tr></thead>
+                <tbody>
+                    <?php foreach ($results['items'] as $post): ?>
+                        <?php $state = $block->workflow($post); ?>
+                        <tr>
+                            <?php if ($canBulk): ?>
+                                <td><input type="checkbox" name="selected[]" value="<?= (int) $post['id'] ?>:<?= (int) $post['version'] ?>"
+                                           aria-label="<?= $block->escapeHtmlAttr(__('Select %1', $post['title'])) ?>"></td>
+                            <?php endif; ?>
+                            <td><a class="kkb-row-title" href="<?= $block->escapeUrl($block->url('post/edit', ['id' => $post['id']])) ?>"><?= $block->escapeHtml($post['title']) ?></a>
+                                <span class="kkb-muted kkb-meta"><?= $block->escapeHtml(__('ID %1', (int) $post['id'])) ?> · /<?= $block->escapeHtml($post['slug']) ?><?= $post['featured'] ? ' · ' . $block->escapeHtml(__('Featured')) : '' ?></span></td>
+                            <td><span class="kkb-state kkb-state-<?= $block->escapeHtmlAttr($state) ?>"><?= $block->escapeHtml($statuses[$state] ?? $state) ?></span></td>
+                            <td><?= $block->escapeHtml(implode(', ', array_map(static fn ($id) => $storeOptions[$id] ?? '#' . $id, $post['store_ids']))) ?></td>
+                            <td><?= $block->escapeHtml($block->displayDate($post['publish_at']) ?: '—') ?>
+                                <?php if ($post['review_at']): ?><span class="kkb-meta"><?= $block->escapeHtml(__('Review %1', $block->displayDate($post['review_at']))) ?></span><?php endif; ?>
+                            </td>
+                            <td><?= (int) $post['views'] ?></td>
+                            <td><a href="<?= $block->escapeUrl($block->url('post/preview', ['id' => $post['id']])) ?>"><?= $block->escapeHtml(__('Preview')) ?></a></td>
+                        </tr>
+                    <?php endforeach; ?>
+                    <?php if (!$results['items']): ?>
+                        <tr><td class="kkb-empty" colspan="<?= $canBulk ? 7 : 6 ?>"><?= $block->escapeHtml(__('No articles match these filters.')) ?></td></tr>
+                    <?php endif; ?>
+                </tbody>
+            </table>
+        </div>
+        <footer class="kkb-table-footer">
+            <?php if ($canBulk && $results['items']): ?>
+                <div class="kkb-inline">
+                    <select name="operation" aria-label="<?= $block->escapeHtmlAttr(__('Bulk action')) ?>" required>
+                        <option value=""><?= $block->escapeHtml(__('Bulk action')) ?></option>
+                        <?php if ($block->can('publish')): ?>
+                            <option value="draft"><?= $block->escapeHtml(__('Move to draft')) ?></option>
+                            <option value="review"><?= $block->escapeHtml(__('Send to review')) ?></option>
+                            <option value="published"><?= $block->escapeHtml(__('Publish or schedule')) ?></option>
+                            <option value="archived"><?= $block->escapeHtml(__('Archive')) ?></option>
+                        <?php endif; ?>
+                        <?php if ($block->can('delete')): ?>
+                            <option value="delete"><?= $block->escapeHtml(__('Delete')) ?></option>
+                        <?php endif; ?>
+                    </select>
+                    <button class="kkb-button" type="submit"><?= $block->escapeHtml(__('Apply to selected')) ?></button>
+                </div>
+            <?php endif; ?>
+            <nav class="kkb-pager" aria-label="<?= $block->escapeHtmlAttr(__('Article pages')) ?>">
+                <?php if ($page > 1): ?>
+                    <a href="<?= $block->escapeUrl($block->url('studio/index', ['_query' => $block->filterQuery($filters) + ['p' => min($page - 1, $pages)]])) ?>"><?= $block->escapeHtml(__('Previous')) ?></a>
+                <?php endif; ?>
+                <span><?= $block->escapeHtml(__('Page %1 of %2 · %3 articles', $page, $pages, $results['total'])) ?></span>
+                <?php if ($page < $pages): ?>
+                    <a href="<?= $block->escapeUrl($block->url('studio/index', ['_query' => $block->filterQuery($filters) + ['p' => $page + 1]])) ?>"><?= $block->escapeHtml(__('Next')) ?></a>
+                <?php endif; ?>
+            </nav>
+        </footer>
+    </form>
+</section>

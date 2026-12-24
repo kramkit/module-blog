@@ -1,0 +1,688 @@
+<?php
+use KramKit\Blog\Model\Designs;
+
+/** @var \KramKit\Blog\Block\View $block */
+$data = $block->dataSet();
+$links = $block->links();
+$post = $data['post'];
+$design = Designs::resolve((string) $data['layout']);
+$term = $data['term'];
+$isHome = !$post && !$term && $data['archive'] === '';
+$compactHome = $isHome && trim($data['intro']) === '';
+$terms = array_column($data['terms'], null, 'id');
+$homeUrl = $links->home();
+$utc = new \DateTimeZone('UTC');
+$dateLabel = static fn (string $date): string => $block->formatDate(
+    new \DateTimeImmutable($date, $utc),
+    \IntlDateFormatter::MEDIUM
+);
+
+$pageUrl = static function (int $page) use ($data): string {
+    $query = array_filter([
+        'q' => $data['q'],
+        'sort' => $data['sort'] === 'latest' ? '' : $data['sort'],
+        'p' => $page > 1 ? $page : '',
+    ], static fn ($value) => $value !== '');
+    return $data['current'] . ($query ? '?' . http_build_query($query, '', '&', PHP_QUERY_RFC3986) : '');
+};
+
+$media = static function (array $article, bool $priority = false) use ($block, $links): void {
+    $image = $links->image((string) $article['image']);
+    ?>
+    <div class="kkb-media" data-pattern="<?= (int) $article['id'] % 4 ?>">
+        <?php if ($image !== ''): ?>
+            <img src="<?= $block->escapeUrl($image) ?>"
+                 alt="<?= $block->escapeHtmlAttr($article['image_alt']) ?>"
+                 <?= $priority ? 'fetchpriority="high"' : 'loading="lazy"' ?> decoding="async">
+        <?php else: ?>
+            <div class="kkb-art" aria-hidden="true"><span></span></div>
+        <?php endif; ?>
+    </div>
+    <?php
+};
+
+$save = static function (array $article) use ($block, $links): void {
+    ?>
+    <button class="kkb-save" type="button" aria-pressed="false" hidden
+            data-kk-save data-id="<?= (int) $article['id'] ?>"
+            data-title="<?= $block->escapeHtmlAttr($article['title']) ?>"
+            data-url="<?= $block->escapeHtmlAttr($links->post($article)) ?>"
+            data-saved="<?= $block->escapeHtmlAttr(__('Saved %1 to your reading list.', $article['title'])) ?>"
+            data-removed="<?= $block->escapeHtmlAttr(__('Removed %1 from your reading list.', $article['title'])) ?>"
+            data-save-title="<?= $block->escapeHtmlAttr(__('Save to reading list')) ?>"
+            data-remove-title="<?= $block->escapeHtmlAttr(__('Remove from reading list')) ?>"
+            title="<?= $block->escapeHtmlAttr(__('Save to reading list')) ?>"
+            aria-label="<?= $block->escapeHtmlAttr(__('Bookmark %1', $article['title'])) ?>">
+        <span aria-hidden="true"></span>
+    </button>
+    <?php
+};
+
+$byline = static function (array $article, bool $includeDate = true) use ($block, $links, $terms, $dateLabel): void {
+    $authors = array_intersect_key($terms, array_flip($article['authors']));
+    ?>
+    <div class="kkb-meta">
+        <?php foreach ($article['authors'] as $authorId): ?>
+            <?php if (isset($authors[$authorId])): ?>
+                <a href="<?= $block->escapeUrl($links->term($authors[$authorId])) ?>">
+                    <?= $block->escapeHtml($authors[$authorId]['name']) ?>
+                </a>
+            <?php endif; ?>
+        <?php endforeach; ?>
+        <?php if ($includeDate && $article['publish_at']): ?>
+            <time datetime="<?= $block->escapeHtmlAttr(str_replace(' ', 'T', $article['publish_at']) . 'Z') ?>">
+                <?= $block->escapeHtml($dateLabel($article['publish_at'])) ?>
+            </time>
+        <?php endif; ?>
+        <span><?= $block->escapeHtml(__('%1 min read', (int) $article['minutes'])) ?></span>
+    </div>
+    <?php
+};
+
+$category = static function (array $article) use ($block, $links, $terms): void {
+    foreach ($article['categories'] as $id) {
+        if (isset($terms[$id])) {
+            ?>
+            <a class="kkb-kicker" href="<?= $block->escapeUrl($links->term($terms[$id])) ?>">
+                <?= $block->escapeHtml($terms[$id]['name']) ?>
+            </a>
+            <?php
+            break;
+        }
+    }
+};
+
+$card = static function (
+    array $article,
+    bool $lead = false,
+    int $heading = 3,
+    string $style = 'story',
+    bool $priority = false
+) use (
+    $block,
+    $links,
+    $media,
+    $save,
+    $byline,
+    $category,
+    $dateLabel
+): void {
+    $tag = $heading === 2 ? 'h2' : 'h3';
+    $hasMedia = Designs::hasMedia($style);
+    $hasExcerpt = !in_array($style, ['caption', 'title'], true);
+    ?>
+    <article class="kkb-card<?= $lead ? ' kkb-lead' : '' ?>"
+             data-card="<?= $block->escapeHtmlAttr($style) ?>">
+        <?php if ($hasMedia): ?>
+            <?php $media($article, $lead || $priority); ?>
+        <?php elseif ($style === 'dated' && $article['publish_at']): ?>
+            <time class="kkb-card-date"
+                  datetime="<?= $block->escapeHtmlAttr(str_replace(' ', 'T', $article['publish_at']) . 'Z') ?>">
+                <?= $block->escapeHtml($dateLabel($article['publish_at'])) ?>
+            </time>
+        <?php endif; ?>
+        <div class="kkb-card-content">
+            <div class="kkb-card-top">
+                <div>
+                    <?php if (($lead || $style === 'feature') && $article['featured']): ?>
+                        <span class="kkb-featured"><?= $block->escapeHtml(__('Featured')) ?></span>
+                    <?php endif; ?>
+                    <?php $category($article); ?>
+                </div>
+                <?php $save($article); ?>
+            </div>
+            <<?= /* @noEscape */ $tag ?> class="kkb-card-title">
+                <a href="<?= $block->escapeUrl($links->post($article)) ?>">
+                    <?= $block->escapeHtml($article['title']) ?>
+                </a>
+            </<?= /* @noEscape */ $tag ?>>
+            <?php if ($hasExcerpt && $article['excerpt'] !== ''): ?>
+                <p class="kkb-excerpt"><?= $block->escapeHtml($article['excerpt']) ?></p>
+            <?php endif; ?>
+            <?php $byline($article, $style !== 'dated'); ?>
+        </div>
+    </article>
+    <?php
+};
+
+$groupLabels = [
+    'category' => __('Categories'),
+    'tag' => __('Tags'),
+    'author' => __('Authors'),
+    'series' => __('Series'),
+];
+$monthNames = [
+    __('January'), __('February'), __('March'), __('April'), __('May'), __('June'),
+    __('July'), __('August'), __('September'), __('October'), __('November'), __('December'),
+];
+$wordmarkTag = $compactHome ? 'h1' : 'div';
+?>
+<div class="kkb" data-edition="<?= $block->escapeHtmlAttr($design['key']) ?>" data-kk-blog
+     data-home="<?= $block->escapeHtmlAttr($homeUrl) ?>"
+     data-remove="<?= $block->escapeHtmlAttr(__('Remove %1')) ?>"
+     data-storage-error="<?= $block->escapeHtmlAttr(__('This browser cannot save your reading list between visits.')) ?>">
+    <header class="kkb-masthead">
+        <<?= /* @noEscape */ $wordmarkTag ?> class="kkb-masthead-title">
+            <a class="kkb-wordmark" href="<?= $block->escapeUrl($homeUrl) ?>">
+                <span class="kkb-mark" aria-hidden="true"></span>
+                <?= $block->escapeHtml($compactHome ? $data['title'] : $data['home']) ?>
+            </a>
+        </<?= /* @noEscape */ $wordmarkTag ?>>
+        <div class="kkb-masthead-actions">
+            <?php if ($data['feed']): ?>
+                <a href="<?= $block->escapeUrl($links->path('feed')) ?>"><?= $block->escapeHtml(__('RSS feed')) ?></a>
+            <?php endif; ?>
+            <details class="kkb-library" data-kk-library data-remove-text="<?= $block->escapeHtmlAttr(__('Remove')) ?>"
+                     hidden>
+                <summary><?= $block->escapeHtml(__('Reading list')) ?> <span data-kk-saved-count>0</span></summary>
+                <div class="kkb-library-panel">
+                    <p data-kk-no-saves><?= $block->escapeHtml(__('Save articles to find them here later.')) ?></p>
+                    <ul data-kk-saved-list></ul>
+                </div>
+            </details>
+        </div>
+    </header>
+    <p class="kkb-visually-hidden" data-kk-status role="status"></p>
+
+    <?php if (!$post): ?>
+        <?php
+        $items = $data['items'];
+        $showLead = $isHome && $design['key'] === 'journal' && $data['q'] === ''
+            && $data['sort'] === 'latest' && $data['page'] === 1;
+        $lead = $showLead ? array_shift($items) : null;
+        $groups = array_fill_keys(array_keys($groupLabels), []);
+        foreach ($terms as $topic) {
+            $groups[$topic['kind']][] = $topic;
+        }
+        $categoryIds = array_column($groups['category'], null, 'id');
+        $categoryTree = [];
+        foreach ($groups['category'] as $topic) {
+            $parentId = (int) $topic['parent_id'];
+            $categoryTree[isset($categoryIds[$parentId]) ? $parentId : 0][] = $topic;
+        }
+        $renderTopics = static function (array $topics, bool $isRoot = true) use (
+            &$renderTopics,
+            $block,
+            $links,
+            $term,
+            $categoryTree
+        ): void {
+            ?>
+            <ul class="<?= $isRoot ? 'kkb-topic-list' : 'kkb-topic-children' ?>">
+                <?php foreach ($topics as $topic): ?>
+                    <li>
+                        <a href="<?= $block->escapeUrl($links->term($topic)) ?>"
+                           <?= $term && (int) $term['id'] === (int) $topic['id'] ? 'aria-current="page"' : '' ?>>
+                            <?= $block->escapeHtml($topic['name']) ?>
+                        </a>
+                        <?php if ($topic['kind'] === 'category' && !empty($categoryTree[$topic['id']])): ?>
+                            <?php $renderTopics($categoryTree[$topic['id']], false); ?>
+                        <?php endif; ?>
+                    </li>
+                <?php endforeach; ?>
+            </ul>
+            <?php
+        };
+        ?>
+        <?php if (!$compactHome): ?>
+            <header class="kkb-landing">
+                <div class="kkb-landing-copy">
+                    <?php if ($term && $term['parent_id'] && isset($terms[$term['parent_id']])): ?>
+                        <?php $parent = $terms[$term['parent_id']]; ?>
+                        <a class="kkb-kicker" href="<?= $block->escapeUrl($links->term($parent)) ?>">
+                            <?= $block->escapeHtml($parent['name']) ?>
+                        </a>
+                    <?php endif; ?>
+                    <h1><?= $block->escapeHtml($data['title']) ?></h1>
+                    <?php if ($data['intro'] !== ''): ?>
+                        <p><?= $block->escapeHtml($data['intro']) ?></p>
+                    <?php endif; ?>
+                    <?php if ($term && $term['link'] !== ''): ?>
+                        <a class="kkb-text-link" href="<?= $block->escapeUrl($term['link']) ?>">
+                            <?= $block->escapeHtml(__('Visit website')) ?>
+                        </a>
+                    <?php endif; ?>
+                </div>
+                <?php $termImage = $term ? $links->image((string) $term['image']) : ''; ?>
+                <?php if ($termImage !== ''): ?>
+                    <img class="kkb-landing-image" src="<?= $block->escapeUrl($termImage) ?>" alt="" decoding="async">
+                <?php endif; ?>
+            </header>
+        <?php endif; ?>
+
+        <div class="kkb-browse">
+            <form class="kkb-filters" method="get" action="<?= $block->escapeUrl($data['current']) ?>"
+                  role="search" aria-label="<?= $block->escapeHtmlAttr(__('Search articles')) ?>">
+                <label for="kkb-search">
+                    <span><?= $block->escapeHtml(__('Search articles')) ?></span>
+                    <input type="search" id="kkb-search" name="q" value="<?= $block->escapeHtmlAttr($data['q']) ?>">
+                </label>
+                <label class="kkb-sort-label" for="kkb-sort">
+                    <span><?= $block->escapeHtml(__('Sort by')) ?></span>
+                    <select id="kkb-sort" name="sort">
+                        <option value="latest" <?= $data['sort'] === 'latest' ? 'selected' : '' ?>>
+                            <?= $block->escapeHtml(($term['kind'] ?? '') === 'series'
+                                ? __('Series order') : __('Newest first')) ?>
+                        </option>
+                        <option value="popular" <?= $data['sort'] === 'popular' ? 'selected' : '' ?>>
+                            <?= $block->escapeHtml(__('Most read')) ?>
+                        </option>
+                        <option value="oldest" <?= $data['sort'] === 'oldest' ? 'selected' : '' ?>>
+                            <?= $block->escapeHtml(__('Oldest first')) ?>
+                        </option>
+                    </select>
+                </label>
+                <button class="kkb-button" type="submit"><?= $block->escapeHtml(__('Apply')) ?></button>
+            </form>
+
+            <?php if ($terms || $data['archives']): ?>
+                <nav class="kkb-topics" aria-label="<?= $block->escapeHtmlAttr(__('Browse articles')) ?>">
+                    <?php foreach ($groups as $kind => $group): ?>
+                        <?php if ($group): ?>
+                            <details>
+                                <summary><?= $block->escapeHtml($groupLabels[$kind]) ?></summary>
+                                <?php $renderTopics($kind === 'category' ? $categoryTree[0] ?? [] : $group); ?>
+                            </details>
+                        <?php endif; ?>
+                    <?php endforeach; ?>
+                    <?php if ($data['archives']): ?>
+                        <details>
+                            <summary><?= $block->escapeHtml(__('Archive')) ?></summary>
+                            <ul class="kkb-topic-list">
+                                <?php foreach ($data['archives'] as $period => $count): ?>
+                                    <?php
+                                    [$year, $month] = explode('-', $period, 2);
+                                    $monthLabel = $monthNames[(int) $month - 1] ?? $month;
+                                    ?>
+                                    <li><a href="<?= $block->escapeUrl($links->path('archive/' . $period)) ?>"
+                                            <?= $data['archive'] === $period ? 'aria-current="page"' : '' ?>>
+                                        <?= $block->escapeHtml(__('%1 %2', $monthLabel, $year)) ?>
+                                        <span><?= (int) $count ?></span>
+                                    </a></li>
+                                <?php endforeach; ?>
+                            </ul>
+                        </details>
+                    <?php endif; ?>
+                </nav>
+            <?php endif; ?>
+        </div>
+
+        <?php if ($lead): ?>
+            <?php $card($lead, true, 2); ?>
+        <?php endif; ?>
+
+        <?php if ($items): ?>
+            <section class="kkb-section" aria-labelledby="kkb-list-heading">
+                <div class="kkb-section-heading">
+                    <h2 id="kkb-list-heading">
+                        <?php if ($data['q'] !== ''): ?>
+                            <?= $block->escapeHtml(__('Results for “%1”', $data['q'])) ?>
+                        <?php elseif ($lead): ?>
+                            <?= $block->escapeHtml(__('More articles')) ?>
+                        <?php else: ?>
+                            <?= $block->escapeHtml(__('Articles')) ?>
+                        <?php endif; ?>
+                    </h2>
+                    <span><?= $block->escapeHtml((int) $data['total'] === 1
+                        ? __('1 article') : __('%1 articles', (int) $data['total'])) ?></span>
+                </div>
+                <?php if (in_array($design['key'], ['journal', 'grid', 'list'], true)): ?>
+                    <div class="kkb-cards<?= $design['key'] === 'list' ? ' kkb-cards-list' : '' ?>">
+                        <?php foreach ($items as $item): ?>
+                            <?php $card($item); ?>
+                        <?php endforeach; ?>
+                    </div>
+                <?php else: ?>
+                    <div class="kkb-edition">
+                        <?php $prioritiseImage = true; ?>
+                        <?php foreach (Designs::spreads($items, $design['cards']) as $spread): ?>
+                            <div class="kkb-spread">
+                                <?php foreach ($spread as $entry): ?>
+                                    <?php
+                                    $item = $entry['post'];
+                                    $style = $entry['style'];
+                                    $priority = $prioritiseImage && $item['image'] !== ''
+                                        && Designs::hasMedia($style);
+                                    $card($item, false, 3, $style, $priority);
+                                    $prioritiseImage = $prioritiseImage && !$priority;
+                                    ?>
+                                <?php endforeach; ?>
+                            </div>
+                        <?php endforeach; ?>
+                    </div>
+                <?php endif; ?>
+            </section>
+        <?php elseif (!$lead): ?>
+            <section class="kkb-empty">
+                <div class="kkb-art" aria-hidden="true"><span></span></div>
+                <div>
+                    <h2><?= $block->escapeHtml($data['q'] !== ''
+                        ? __('No results for “%1”', $data['q']) : __('No articles here yet')) ?></h2>
+                    <?php if ($data['q'] !== ''): ?>
+                        <p><?= $block->escapeHtml(__('Try a different search or clear the filters.')) ?></p>
+                        <a class="kkb-text-link" href="<?= $block->escapeUrl($data['current']) ?>">
+                            <?= $block->escapeHtml(__('Clear filters')) ?>
+                        </a>
+                    <?php elseif (!$isHome): ?>
+                        <a class="kkb-text-link" href="<?= $block->escapeUrl($homeUrl) ?>">
+                            <?= $block->escapeHtml(__('Browse all articles')) ?>
+                        </a>
+                    <?php endif; ?>
+                </div>
+            </section>
+        <?php endif; ?>
+
+        <?php if ($data['pages'] > 1): ?>
+            <?php
+            $page = (int) $data['page'];
+            $last = (int) $data['pages'];
+            $pages = array_unique(array_merge([1], range(max(1, $page - 1), min($last, $page + 1)), [$last]));
+            $previousPage = 0;
+            ?>
+            <nav class="kkb-pagination" aria-label="<?= $block->escapeHtmlAttr(__('Article pages')) ?>">
+                <?php if ($page > 1): ?>
+                    <a href="<?= $block->escapeUrl($pageUrl($page - 1)) ?>" rel="prev">
+                        <?= $block->escapeHtml(__('Previous')) ?>
+                    </a>
+                <?php endif; ?>
+                <?php foreach ($pages as $number): ?>
+                    <?php if ($number - $previousPage > 1): ?>
+                        <span aria-hidden="true">…</span>
+                    <?php endif; ?>
+                    <?php $previousPage = $number; ?>
+                    <?php if ($number === $page): ?>
+                        <span aria-current="page"><?= (int) $number ?></span>
+                    <?php else: ?>
+                        <a href="<?= $block->escapeUrl($pageUrl($number)) ?>"
+                           aria-label="<?= $block->escapeHtmlAttr(__('Page %1', $number)) ?>"><?= (int) $number ?></a>
+                    <?php endif; ?>
+                <?php endforeach; ?>
+                <?php if ($page < $last): ?>
+                    <a href="<?= $block->escapeUrl($pageUrl($page + 1)) ?>" rel="next">
+                        <?= $block->escapeHtml(__('Next')) ?>
+                    </a>
+                <?php endif; ?>
+            </nav>
+        <?php endif; ?>
+
+        <?= /* @noEscape */ $block->getChildHtml('subscriptions') ?>
+    <?php else: ?>
+        <article class="kkb-article" data-kk-article data-id="<?= (int) $post['id'] ?>">
+            <div class="kkb-article-cover" data-cover="<?= $block->escapeHtmlAttr($design['cover']) ?>">
+                <header class="kkb-article-head">
+                    <?php $category($post); ?>
+                    <h1><?= $block->escapeHtml($post['title']) ?></h1>
+                    <?php if ($post['excerpt'] !== ''): ?>
+                        <p><?= $block->escapeHtml($post['excerpt']) ?></p>
+                    <?php endif; ?>
+                    <div class="kkb-article-info">
+                        <?php $byline($post); ?>
+                        <div class="kkb-article-actions">
+                            <?php $save($post); ?>
+                            <?php if ($data['engagement']): ?>
+                                <form method="post" action="<?= $block->escapeUrl($block->getUrl('kkblog/action/like')) ?>">
+                                    <?= /* @noEscape */ $block->getBlockHtml('formkey') ?>
+                                    <input type="hidden" name="post_id" value="<?= (int) $post['id'] ?>">
+                                    <button class="kkb-like" type="submit">
+                                        <span aria-hidden="true">♡</span>
+                                        <?= $block->escapeHtml(__('Like')) ?>
+                                        <span class="kkb-like-count"><?= (int) $post['likes'] ?></span>
+                                    </button>
+                                </form>
+                            <?php endif; ?>
+                            <?php if ($data['share']): ?>
+                                <details class="kkb-share" data-kk-share>
+                                    <summary><?= $block->escapeHtml(__('Share')) ?></summary>
+                                    <div class="kkb-share-panel">
+                                        <a href="<?= $block->escapeUrl('mailto:?subject=' . rawurlencode($post['title'])
+                                            . '&body=' . rawurlencode($data['canonical'])) ?>">
+                                            <?= $block->escapeHtml(__('Share by email')) ?>
+                                        </a>
+                                        <label for="kkb-share-url"><?= $block->escapeHtml(__('Article link')) ?></label>
+                                        <div class="kkb-share-link">
+                                            <input id="kkb-share-url" type="url" readonly
+                                                   value="<?= $block->escapeHtmlAttr($data['canonical']) ?>">
+                                            <button class="kkb-button" type="button" data-kk-copy hidden
+                                                    data-copied="<?= $block->escapeHtmlAttr(__('Link copied.')) ?>"
+                                                    data-fallback="<?= $block->escapeHtmlAttr(__('Link selected. Copy it to share.')) ?>">
+                                                <?= $block->escapeHtml(__('Copy')) ?>
+                                            </button>
+                                        </div>
+                                        <p class="kkb-share-result" data-kk-copy-result role="status" hidden></p>
+                                    </div>
+                                </details>
+                            <?php endif; ?>
+                            <button class="kkb-text-link kkb-resume" type="button" data-kk-resume hidden>
+                                <?= $block->escapeHtml(__('Resume reading')) ?>
+                            </button>
+                        </div>
+                    </div>
+                </header>
+                <?php if ($design['cover'] === 'classic' || $post['image'] !== ''): ?>
+                    <?php $media($post, true); ?>
+                <?php endif; ?>
+            </div>
+            <div class="kkb-reading-content">
+                <div class="kkb-reading-bar" data-kk-reading-bar hidden>
+                    <progress data-kk-progress max="100" value="0"
+                              aria-label="<?= $block->escapeHtmlAttr(__('Reading progress')) ?>"></progress>
+                </div>
+                <?php
+                $visual = $block->visualBody($post);
+                $outline = $visual === '' ? $post['toc'] : [];
+                ?>
+                <div class="kkb-reading<?= !$outline ? ' kkb-reading-solo' : '' ?>">
+                    <?php if ($outline): ?>
+                        <nav class="kkb-toc" aria-labelledby="kkb-toc-heading">
+                            <h2 id="kkb-toc-heading"><?= $block->escapeHtml(__('In this article')) ?></h2>
+                            <ol>
+                                <?php foreach ($outline as $heading): ?>
+                                    <li data-level="<?= (int) $heading['level'] ?>">
+                                        <a href="#<?= $block->escapeHtmlAttr($heading['id']) ?>">
+                                            <?= $block->escapeHtml($heading['text']) ?>
+                                        </a>
+                                    </li>
+                                <?php endforeach; ?>
+                            </ol>
+                        </nav>
+                    <?php endif; ?>
+                    <div class="kkb-prose" data-kk-reading><?= /* @noEscape */ $visual !== '' ? $visual : $post['body'] ?></div>
+                </div>
+            </div>
+            <?php $tags = array_intersect_key($terms, array_flip($post['tags'])); ?>
+            <?php if ($tags): ?>
+                <div class="kkb-tags">
+                    <span><?= $block->escapeHtml(__('Topics')) ?></span>
+                    <ul>
+                        <?php foreach ($tags as $tag): ?>
+                            <li><a href="<?= $block->escapeUrl($links->term($tag)) ?>">
+                                <?= $block->escapeHtml($tag['name']) ?>
+                            </a></li>
+                        <?php endforeach; ?>
+                    </ul>
+                </div>
+            <?php endif; ?>
+
+            <?php if ($data['series']): ?>
+                <section class="kkb-section" aria-labelledby="kkb-series-heading">
+                    <div class="kkb-section-heading">
+                        <h2 id="kkb-series-heading"><?= $block->escapeHtml(__('In this series')) ?></h2>
+                    </div>
+                    <?php $seriesTerms = array_intersect_key($terms, array_flip($post['series'])); ?>
+                    <?php if ($seriesTerms): ?>
+                        <ul class="kkb-series-topics">
+                            <?php foreach ($seriesTerms as $seriesTerm): ?>
+                                <li><a href="<?= $block->escapeUrl($links->term($seriesTerm)) ?>">
+                                    <?= $block->escapeHtml($seriesTerm['name']) ?>
+                                </a></li>
+                            <?php endforeach; ?>
+                        </ul>
+                    <?php endif; ?>
+                    <ol class="kkb-series">
+                        <?php foreach ($data['series'] as $part): ?>
+                            <li>
+                                <?php if ((int) $part['id'] === (int) $post['id']): ?>
+                                    <span aria-current="page"><?= $block->escapeHtml($part['title']) ?></span>
+                                <?php else: ?>
+                                    <a href="<?= $block->escapeUrl($links->post($part)) ?>">
+                                        <?= $block->escapeHtml($part['title']) ?>
+                                    </a>
+                                <?php endif; ?>
+                            </li>
+                        <?php endforeach; ?>
+                    </ol>
+                </section>
+            <?php endif; ?>
+
+            <?php if ($data['products']): ?>
+                <section class="kkb-section" aria-labelledby="kkb-products-heading">
+                    <div class="kkb-section-heading">
+                        <h2 id="kkb-products-heading"><?= $block->escapeHtml(__('Shop this article')) ?></h2>
+                    </div>
+                    <ul class="kkb-products">
+                        <?php foreach ($data['products'] as $product): ?>
+                            <li>
+                                <a href="<?= $block->escapeUrl($product['url']) ?>">
+                                    <?php if ($product['image'] !== ''): ?>
+                                        <img src="<?= $block->escapeUrl($product['image']) ?>" alt="" loading="lazy"
+                                             decoding="async">
+                                    <?php endif; ?>
+                                    <span><?= $block->escapeHtml($product['name']) ?></span>
+                                </a>
+                                <?php if ($product['price'] !== ''): ?>
+                                    <span class="kkb-price"><?= $block->escapeHtml($product['price']) ?></span>
+                                <?php endif; ?>
+                            </li>
+                        <?php endforeach; ?>
+                    </ul>
+                </section>
+            <?php endif; ?>
+
+            <?php if ($data['previous'] || $data['next']): ?>
+                <nav class="kkb-adjacent" aria-label="<?= $block->escapeHtmlAttr(__('Adjacent articles')) ?>">
+                    <?php foreach (['previous' => __('Previous article'), 'next' => __('Next article')] as $key => $label): ?>
+                        <?php if ($data[$key]): ?>
+                            <a data-direction="<?= $block->escapeHtmlAttr($key) ?>"
+                               href="<?= $block->escapeUrl($links->post($data[$key])) ?>">
+                                <span><?= $block->escapeHtml($label) ?></span>
+                                <?= $block->escapeHtml($data[$key]['title']) ?>
+                            </a>
+                        <?php endif; ?>
+                    <?php endforeach; ?>
+                </nav>
+            <?php endif; ?>
+
+            <?php if ($data['related']): ?>
+                <section class="kkb-section" aria-labelledby="kkb-related-heading">
+                    <div class="kkb-section-heading">
+                        <h2 id="kkb-related-heading"><?= $block->escapeHtml(__('Related articles')) ?></h2>
+                    </div>
+                    <div class="kkb-cards">
+                        <?php foreach ($data['related'] as $item): ?>
+                            <?php $card($item); ?>
+                        <?php endforeach; ?>
+                    </div>
+                </section>
+            <?php endif; ?>
+
+            <?= /* @noEscape */ $block->getChildHtml('subscriptions') ?>
+
+            <?php if ($data['discussion'] || $data['comments']): ?>
+                <?php
+                $comments = array_column($data['comments'], null, 'id');
+                $threads = [];
+                foreach ($comments as $comment) {
+                    $parent = (int) $comment['parent_id'];
+                    $threads[isset($comments[$parent]) ? $parent : 0][] = $comment;
+                }
+                $renderThread = static function (int $parentId, int $depth = 0) use (
+                    &$renderThread,
+                    $block,
+                    $threads,
+                    $data,
+                    $dateLabel
+                ): void {
+                    if (empty($threads[$parentId])) {
+                        return;
+                    }
+                    ?>
+                    <ol class="kkb-thread" data-depth="<?= (int) min($depth, 3) ?>">
+                        <?php foreach ($threads[$parentId] as $comment): ?>
+                            <li id="kkb-comment-<?= (int) $comment['id'] ?>">
+                                <div class="kkb-comment">
+                                    <div class="kkb-comment-meta">
+                                        <strong><?= $block->escapeHtml($comment['name']) ?></strong>
+                                        <time datetime="<?= $block->escapeHtmlAttr(
+                                            str_replace(' ', 'T', $comment['created_at']) . 'Z'
+                                        ) ?>">
+                                            <?= $block->escapeHtml($dateLabel($comment['created_at'])) ?>
+                                        </time>
+                                    </div>
+                                    <p><?= $block->escapeHtml($comment['body']) ?></p>
+                                    <?php if ($data['discussion']): ?>
+                                        <button class="kkb-text-link" type="button" data-kk-reply hidden
+                                                data-id="<?= (int) $comment['id'] ?>"
+                                                data-label="<?= $block->escapeHtmlAttr(
+                                                    __('Replying to %1', $comment['name'])
+                                                ) ?>"
+                                                aria-label="<?= $block->escapeHtmlAttr(
+                                                    __('Reply to %1', $comment['name'])
+                                                ) ?>">
+                                            <?= $block->escapeHtml(__('Reply')) ?>
+                                        </button>
+                                    <?php endif; ?>
+                                </div>
+                                <?php $renderThread((int) $comment['id'], $depth + 1); ?>
+                            </li>
+                        <?php endforeach; ?>
+                    </ol>
+                    <?php
+                };
+                ?>
+                <section class="kkb-section kkb-discussion" aria-labelledby="kkb-discussion-heading">
+                    <div class="kkb-section-heading">
+                        <h2 id="kkb-discussion-heading"><?= $block->escapeHtml(__('Discussion')) ?></h2>
+                        <span><?= $block->escapeHtml(count($comments) === 1
+                            ? __('1 comment') : __('%1 comments', count($comments))) ?></span>
+                    </div>
+                    <?php $renderThread(0); ?>
+                    <?php if ($data['discussion']): ?>
+                        <form class="kkb-comment-form" data-kk-comment-form method="post"
+                              action="<?= $block->escapeUrl($block->getUrl('kkblog/action/comment')) ?>"
+                              aria-labelledby="kkb-comment-heading" aria-describedby="kkb-comment-help">
+                            <?= /* @noEscape */ $block->getBlockHtml('formkey') ?>
+                            <input type="hidden" name="post_id" value="<?= (int) $post['id'] ?>">
+                            <input type="hidden" name="parent_id" value="0">
+                            <div class="kkb-honeypot" aria-hidden="true">
+                                <label><?= $block->escapeHtml(__('Website')) ?>
+                                    <input type="text" name="website" value="" tabindex="-1" autocomplete="off">
+                                </label>
+                            </div>
+                            <h3 id="kkb-comment-heading"><?= $block->escapeHtml(__('Leave a comment')) ?></h3>
+                            <p id="kkb-comment-help">
+                                <?= $block->escapeHtml(__('Comments appear after moderation.')) ?>
+                            </p>
+                            <div class="kkb-reply-note" data-kk-reply-note hidden>
+                                <span data-kk-reply-label></span>
+                                <button class="kkb-text-link" type="button" data-kk-cancel-reply>
+                                    <?= $block->escapeHtml(__('Cancel reply')) ?>
+                                </button>
+                            </div>
+                            <label for="kkb-comment-name">
+                                <span><?= $block->escapeHtml(__('Name')) ?></span>
+                                <input type="text" id="kkb-comment-name" name="name" autocomplete="name" required>
+                            </label>
+                            <label for="kkb-comment-body">
+                                <span><?= $block->escapeHtml(__('Comment')) ?></span>
+                                <textarea id="kkb-comment-body" name="body" rows="5" required></textarea>
+                            </label>
+                            <button class="kkb-button" type="submit">
+                                <?= $block->escapeHtml(__('Submit comment')) ?>
+                            </button>
+                        </form>
+                    <?php endif; ?>
+                </section>
+            <?php endif; ?>
+        </article>
+    <?php endif; ?>
+</div>

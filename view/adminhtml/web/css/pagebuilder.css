@@ -1,0 +1,30 @@
+.pagebuilder-content-type .kkb-stage {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    min-height: 104px;
+    box-sizing: border-box;
+    padding: 28px 18px;
+    gap: 8px;
+    background: #f3f6f1;
+    color: #244b42;
+    border: 1px solid #cddcd2;
+    font-size: 14px;
+    line-height: 1.5;
+}
+.kkb-stage .kkb-stage-name {
+    padding-inline-end: 8px;
+    font-size: 17px;
+}
+.kkb-stage .kkb-stage-label {
+    padding: 3px 10px;
+    background: #234f43;
+    color: #fff;
+    border-radius: 12px;
+    text-transform: capitalize;
+}
+.kkb-stage .kkb-stage-ids {
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
+}

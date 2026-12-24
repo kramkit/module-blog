@@ -1,0 +1,20 @@
+<?php
+/** @var \KramKit\Blog\Block\Widget\Fragment $block */
+$data = $block->dataSet();
+$links = $block->links();
+?>
+<section class="kkb kkb-strip kkb-widget kkb-widget--discussion"
+         aria-label="<?= $block->escapeHtmlAttr($data['title']) ?>">
+    <h2><?= $block->escapeHtml($data['title']) ?></h2>
+    <ul role="list" class="kkb-widget-comments">
+        <?php foreach ($data['items'] as $item): ?>
+            <li>
+                <blockquote><p><?= $block->escapeHtml($block->snippet($item['body'], 180)) ?></p></blockquote>
+                <p class="kkb-widget-meta"><?= $block->escapeHtml($item['name']) ?></p>
+                <a href="<?= $block->escapeUrl($links->post($item) . '#kkb-comment-' . (int)$item['comment_id']) ?>">
+                    <?= $block->escapeHtml(__('Comment on %1', $item['title'])) ?>
+                </a>
+            </li>
+        <?php endforeach; ?>
+    </ul>
+</section>

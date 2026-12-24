@@ -1,0 +1,31 @@
+<?php
+/** @var \KramKit\Blog\Block\Adminhtml\VisualContent $block */
+$article = $block->getData('article');
+$identifier = (string)($article['visual_block'] ?? '');
+$choices = $block->choices($article);
+?>
+<details class="kkb-card kkb-panel kkb-visual-body" <?= $identifier !== '' ? 'open' : '' ?>>
+    <summary><?= $block->escapeHtml(__('Visual article body')) ?></summary>
+    <label class="kkb-field">
+        <span><?= $block->escapeHtml(__('CMS block identifier')) ?></span>
+        <input type="text" name="visual_block" list="kkb-visual-options" maxlength="255"
+               value="<?= $block->escapeHtmlAttr($identifier) ?>"
+               placeholder="<?= $block->escapeHtmlAttr(__('Use the article body')) ?>">
+    </label>
+    <datalist id="kkb-visual-options">
+        <?php foreach ($choices['suggestions'] as $choice): ?>
+            <option value="<?= $block->escapeHtmlAttr($choice['identifier']) ?>"><?= $block->escapeHtml($choice['title']) ?></option>
+        <?php endforeach; ?>
+    </datalist>
+    <small><?= $block->escapeHtml(__('The active block for each store view replaces the storefront body. Keep the article text for previews, search, feeds and stores without the block. Clear this field to unlink it.')) ?></small>
+    <?php if ($identifier !== '' && !$choices['linked']): ?>
+        <p class="kkb-callout"><?= $block->escapeHtml(__('No block with this identifier was found. The article text will appear.')) ?></p>
+    <?php endif; ?>
+    <?php foreach ($choices['linked'] as $blockId => $choice): ?>
+        <p><a target="_blank" rel="noopener" href="<?= $block->escapeUrl($block->getUrl('cms/block/edit', ['block_id' => $blockId])) ?>">
+            <?= $block->escapeHtml(__('Edit %1 (#%2)', $choice['title'], $blockId)) ?></a>
+            <?= $choice['is_active'] ? '' : $block->escapeHtml(__('Disabled')) ?>
+        </p>
+    <?php endforeach; ?>
+    <a target="_blank" rel="noopener" href="<?= $block->escapeUrl($block->getUrl('cms/block/new')) ?>"><?= $block->escapeHtml(__('Create a CMS block in a new tab')) ?></a>
+</details>

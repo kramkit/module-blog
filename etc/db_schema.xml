@@ -1,0 +1,209 @@
+<?xml version="1.0"?>
+<schema xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:framework:Setup/Declaration/Schema/etc/schema.xsd">
+    <table name="kramkit_blog_post" resource="default" engine="innodb" comment="Blog articles">
+        <column xsi:type="int" name="id" identity="true" nullable="false" unsigned="true" comment="Id"/>
+        <column xsi:type="int" name="version" nullable="false" unsigned="true" default="0" comment="Version"/>
+        <column xsi:type="varchar" name="title" length="255" nullable="false" comment="Title"/>
+        <column xsi:type="varchar" name="slug" length="180" nullable="false" comment="Slug"/>
+        <column xsi:type="text" name="excerpt" nullable="false" comment="Excerpt"/>
+        <column xsi:type="int" name="reading_minutes" unsigned="true" nullable="false" default="0" comment="Estimated reading time"/>
+        <column xsi:type="varchar" name="summary" length="181" nullable="false" default="" comment="Automatic excerpt"/>
+        <column xsi:type="varchar" name="translation_key" length="80" nullable="false" default="" comment="Translation family"/>
+        <column xsi:type="varchar" name="visual_block" length="255" nullable="false" default="" comment="CMS block identifier for the storefront body"/>
+        <column xsi:type="mediumtext" name="body" nullable="false" comment="Body"/>
+        <column xsi:type="varchar" name="image" length="1024" nullable="false" comment="Image"/>
+        <column xsi:type="varchar" name="image_alt" length="255" nullable="false" comment="Image alt"/>
+        <column xsi:type="varchar" name="status" length="16" nullable="false" comment="Status"/>
+        <column xsi:type="datetime" name="publish_at" nullable="true" comment="Publish at"/>
+        <column xsi:type="datetime" name="expire_at" nullable="true" comment="Expire at"/>
+        <column xsi:type="int" name="featured" nullable="false" unsigned="true" default="0" comment="Featured"/>
+        <column xsi:type="int" name="allow_comments" nullable="false" unsigned="true" default="0" comment="Allow comments"/>
+        <column xsi:type="varchar" name="meta_title" length="255" nullable="false" comment="Meta title"/>
+        <column xsi:type="varchar" name="meta_description" length="1024" nullable="false" comment="Meta description"/>
+        <column xsi:type="int" name="noindex" nullable="false" unsigned="true" default="0" comment="Noindex"/>
+        <column xsi:type="varchar" name="canonical" length="1024" nullable="false" comment="Canonical"/>
+        <column xsi:type="text" name="store_ids" nullable="false" comment="Store ids"/>
+        <column xsi:type="text" name="group_ids" nullable="false" comment="Group ids"/>
+        <column xsi:type="text" name="related_ids" nullable="false" comment="Related ids"/>
+        <column xsi:type="int" name="part" nullable="false" unsigned="true" default="0" comment="Part"/>
+        <column xsi:type="datetime" name="review_at" nullable="true" comment="Review at"/>
+        <column xsi:type="text" name="notes" nullable="false" comment="Notes"/>
+        <column xsi:type="datetime" name="created_at" nullable="false" comment="Created at"/>
+        <column xsi:type="datetime" name="updated_at" nullable="false" comment="Updated at"/>
+        <column xsi:type="int" name="views" nullable="false" unsigned="true" default="0" comment="Views"/>
+        <column xsi:type="int" name="likes" nullable="false" unsigned="true" default="0" comment="Likes"/>
+        <constraint xsi:type="primary" referenceId="PRIMARY"><column name="id"/></constraint>
+        <constraint xsi:type="unique" referenceId="KRAMKIT_BLOG_POST_SLUG"><column name="slug"/></constraint>
+        <index referenceId="KRAMKIT_BLOG_POST_STATUS_PUBLISH_AT_EXPIRE_AT"><column name="status"/><column name="publish_at"/><column name="expire_at"/></index>
+        <index referenceId="KRAMKIT_BLOG_POST_STATUS_PUBLISH_AT_ID"><column name="status"/><column name="publish_at"/><column name="id"/></index>
+        <index referenceId="KRAMKIT_BLOG_POST_TRANSLATION_KEY"><column name="translation_key"/></index>
+        <index referenceId="KRAMKIT_BLOG_POST_REVIEW_AT"><column name="review_at"/></index>
+        <index referenceId="KRAMKIT_BLOG_POST_UPDATED_AT"><column name="updated_at"/></index>
+    </table>
+    <table name="kramkit_blog_term" resource="default" engine="innodb" comment="Article categories, authors, tags and series">
+        <column xsi:type="int" name="id" identity="true" nullable="false" unsigned="true" comment="Id"/>
+        <column xsi:type="varchar" name="kind" length="16" nullable="false" comment="Kind"/>
+        <column xsi:type="varchar" name="name" length="255" nullable="false" comment="Name"/>
+        <column xsi:type="varchar" name="slug" length="180" nullable="false" comment="Slug"/>
+        <column xsi:type="text" name="description" nullable="false" comment="Description"/>
+        <column xsi:type="varchar" name="image" length="1024" nullable="false" comment="Image"/>
+        <column xsi:type="varchar" name="link" length="1024" nullable="false" comment="Link"/>
+        <column xsi:type="varchar" name="meta_title" length="255" nullable="false" comment="Meta title"/>
+        <column xsi:type="varchar" name="meta_description" length="1024" nullable="false" comment="Meta description"/>
+        <column xsi:type="int" name="parent_id" nullable="false" unsigned="true" default="0" comment="Parent id"/>
+        <column xsi:type="int" name="position" nullable="false" unsigned="true" default="0" comment="Position"/>
+        <column xsi:type="int" name="enabled" nullable="false" unsigned="true" default="0" comment="Enabled"/>
+        <column xsi:type="text" name="store_ids" nullable="false" comment="Store ids"/>
+        <constraint xsi:type="primary" referenceId="PRIMARY"><column name="id"/></constraint>
+        <constraint xsi:type="unique" referenceId="KRAMKIT_BLOG_TERM_KIND_SLUG"><column name="kind"/><column name="slug"/></constraint>
+        <index referenceId="KRAMKIT_BLOG_TERM_PARENT_ID"><column name="parent_id"/></index>
+    </table>
+    <table name="kramkit_blog_assignment" resource="default" engine="innodb" comment="Ordered taxonomy assignments">
+        <column xsi:type="int" name="post_id" nullable="false" unsigned="true" comment="Post id"/>
+        <column xsi:type="int" name="term_id" nullable="false" unsigned="true" comment="Term id"/>
+        <column xsi:type="int" name="position" nullable="false" unsigned="true" default="0" comment="Position"/>
+        <constraint xsi:type="primary" referenceId="PRIMARY"><column name="post_id"/><column name="term_id"/></constraint>
+        <index referenceId="KRAMKIT_BLOG_ASSIGNMENT_TERM_ID_POST_ID"><column name="term_id"/><column name="post_id"/></index>
+        <constraint xsi:type="foreign" referenceId="KRAMKIT_BLOG_ASSIGNMENT_POST_ID_FK" table="kramkit_blog_assignment" column="post_id" referenceTable="kramkit_blog_post" referenceColumn="id" onDelete="CASCADE"/>
+        <constraint xsi:type="foreign" referenceId="KRAMKIT_BLOG_ASSIGNMENT_TERM_ID_FK" table="kramkit_blog_assignment" column="term_id" referenceTable="kramkit_blog_term" referenceColumn="id" onDelete="CASCADE"/>
+    </table>
+    <table name="kramkit_blog_product" resource="default" engine="innodb" comment="Product references by SKU">
+        <column xsi:type="int" name="post_id" nullable="false" unsigned="true" comment="Post id"/>
+        <column xsi:type="varchar" name="sku" length="64" nullable="false" comment="Sku"/>
+        <column xsi:type="int" name="position" nullable="false" unsigned="true" default="0" comment="Position"/>
+        <constraint xsi:type="primary" referenceId="PRIMARY"><column name="post_id"/><column name="sku"/></constraint>
+        <index referenceId="KRAMKIT_BLOG_PRODUCT_SKU_POST_ID"><column name="sku"/><column name="post_id"/></index>
+        <constraint xsi:type="foreign" referenceId="KRAMKIT_BLOG_PRODUCT_POST_ID_FK" table="kramkit_blog_product" column="post_id" referenceTable="kramkit_blog_post" referenceColumn="id" onDelete="CASCADE"/>
+    </table>
+    <table name="kramkit_blog_product_match" resource="default" engine="innodb" comment="Ranked product recommendations per article and store">
+        <column xsi:type="int" name="post_id" nullable="false" unsigned="true" comment="Article ID"/>
+        <column xsi:type="smallint" name="store_id" nullable="false" unsigned="true" comment="Store view ID"/>
+        <column xsi:type="varchar" name="sku" length="64" nullable="false" comment="Product SKU"/>
+        <column xsi:type="smallint" name="position" nullable="false" unsigned="true" comment="Match position"/>
+        <constraint xsi:type="primary" referenceId="PRIMARY"><column name="post_id"/><column name="store_id"/><column name="position"/></constraint>
+        <index referenceId="KRAMKIT_BLOG_PRODUCT_MATCH_STORE_ID_SKU_POST_ID"><column name="store_id"/><column name="sku"/><column name="post_id"/></index>
+        <constraint xsi:type="foreign" referenceId="KRAMKIT_BLOG_PRODUCT_MATCH_POST_ID_KRAMKIT_BLOG_POST_ID" table="kramkit_blog_product_match" column="post_id" referenceTable="kramkit_blog_post" referenceColumn="id" onDelete="CASCADE"/>
+        <constraint xsi:type="foreign" referenceId="KRAMKIT_BLOG_PRODUCT_MATCH_STORE_ID_STORE_STORE_ID" table="kramkit_blog_product_match" column="store_id" referenceTable="store" referenceColumn="store_id" onDelete="CASCADE"/>
+    </table>
+    <table name="kramkit_blog_revision" resource="default" engine="innodb" comment="Recoverable article versions">
+        <column xsi:type="int" name="post_id" nullable="false" unsigned="true" comment="Post id"/>
+        <column xsi:type="int" name="version" nullable="false" unsigned="true" default="0" comment="Version"/>
+        <column xsi:type="varchar" name="actor" length="128" nullable="false" comment="Actor"/>
+        <column xsi:type="datetime" name="created_at" nullable="false" comment="Created at"/>
+        <column xsi:type="longtext" name="snapshot" nullable="false" comment="Snapshot"/>
+        <constraint xsi:type="primary" referenceId="PRIMARY"><column name="post_id"/><column name="version"/></constraint>
+        <constraint xsi:type="foreign" referenceId="KRAMKIT_BLOG_REVISION_POST_ID_FK" table="kramkit_blog_revision" column="post_id" referenceTable="kramkit_blog_post" referenceColumn="id" onDelete="CASCADE"/>
+    </table>
+    <table name="kramkit_blog_alias" resource="default" engine="innodb" comment="Retired post addresses">
+        <column xsi:type="varchar" name="slug" length="180" nullable="false" comment="Slug"/>
+        <column xsi:type="int" name="post_id" nullable="false" unsigned="true" comment="Post id"/>
+        <constraint xsi:type="primary" referenceId="PRIMARY"><column name="slug"/></constraint>
+        <constraint xsi:type="foreign" referenceId="KRAMKIT_BLOG_ALIAS_POST_ID_FK" table="kramkit_blog_alias" column="post_id" referenceTable="kramkit_blog_post" referenceColumn="id" onDelete="CASCADE"/>
+    </table>
+    <table name="kramkit_blog_comment" resource="default" engine="innodb" comment="Moderated reader discussion">
+        <column xsi:type="int" name="id" identity="true" nullable="false" unsigned="true" comment="Id"/>
+        <column xsi:type="int" name="post_id" nullable="false" unsigned="true" comment="Post id"/>
+        <column xsi:type="smallint" name="store_id" nullable="false" unsigned="true" comment="Store id"/>
+        <column xsi:type="int" name="parent_id" nullable="false" unsigned="true" default="0" comment="Parent id"/>
+        <column xsi:type="varchar" name="name" length="100" nullable="false" comment="Name"/>
+        <column xsi:type="text" name="body" nullable="false" comment="Body"/>
+        <column xsi:type="varchar" name="status" length="16" nullable="false" comment="Status"/>
+        <column xsi:type="datetime" name="created_at" nullable="false" comment="Created at"/>
+        <constraint xsi:type="primary" referenceId="PRIMARY"><column name="id"/></constraint>
+        <index referenceId="KRAMKIT_BLOG_COMMENT_POST_ID_STORE_ID_STATUS"><column name="post_id"/><column name="store_id"/><column name="status"/></index>
+        <index referenceId="KRAMKIT_BLOG_COMMENT_STATUS_CREATED_AT"><column name="status"/><column name="created_at"/></index>
+        <index referenceId="KRAMKIT_BLOG_COMMENT_PARENT_ID"><column name="parent_id"/></index>
+        <constraint xsi:type="foreign" referenceId="KRAMKIT_BLOG_COMMENT_POST_ID_FK" table="kramkit_blog_comment" column="post_id" referenceTable="kramkit_blog_post" referenceColumn="id" onDelete="CASCADE"/>
+    </table>
+    <table name="kramkit_blog_click" resource="default" engine="innodb" comment="Daily article product visits">
+        <column xsi:type="int" name="post_id" unsigned="true" nullable="false"/>
+        <column xsi:type="int" name="store_id" unsigned="true" nullable="false"/>
+        <column xsi:type="date" name="day" nullable="false"/>
+        <column xsi:type="int" name="visits" unsigned="true" nullable="false" default="1"/>
+        <constraint xsi:type="primary" referenceId="PRIMARY"><column name="post_id"/><column name="store_id"/><column name="day"/></constraint>
+        <constraint xsi:type="foreign" referenceId="KRAMKIT_BLOG_CLICK_POST" table="kramkit_blog_click" column="post_id" referenceTable="kramkit_blog_post" referenceColumn="id" onDelete="CASCADE"/>
+        <index referenceId="KRAMKIT_BLOG_CLICK_DAY"><column name="day"/></index>
+    </table>
+    <table name="kramkit_blog_attribution" resource="default" engine="innodb" comment="Article origin for attributed cart lines">
+        <column xsi:type="int" name="quote_item_id" unsigned="true" nullable="false"/>
+        <column xsi:type="int" name="order_id" unsigned="true" nullable="true"/>
+        <column xsi:type="int" name="order_item_id" unsigned="true" nullable="true"/>
+        <column xsi:type="int" name="post_id" unsigned="true" nullable="false"/>
+        <column xsi:type="int" name="store_id" unsigned="true" nullable="false"/>
+        <column xsi:type="datetime" name="added_at" nullable="false"/>
+        <constraint xsi:type="primary" referenceId="PRIMARY"><column name="quote_item_id"/></constraint>
+        <constraint xsi:type="foreign" referenceId="KRAMKIT_BLOG_ATTR_POST" table="kramkit_blog_attribution" column="post_id" referenceTable="kramkit_blog_post" referenceColumn="id" onDelete="CASCADE"/>
+        <constraint xsi:type="unique" referenceId="KRAMKIT_BLOG_ATTR_ORDER_ITEM_ID"><column name="order_item_id"/></constraint>
+        <index referenceId="KRAMKIT_BLOG_ATTR_ADDED_AT"><column name="added_at"/></index>
+    </table>
+    <table name="kramkit_blog_subscriber" resource="default" engine="innodb" comment="Blog article subscribers">
+        <column xsi:type="int" name="id" identity="true" nullable="false" unsigned="true" comment="Subscriber ID"/>
+        <column xsi:type="smallint" name="store_id" nullable="false" unsigned="true" comment="Store view"/>
+        <column xsi:type="varchar" name="email" length="254" nullable="false" comment="Normalized email"/>
+        <column xsi:type="datetime" name="requested_at" nullable="false" comment="Requested at UTC"/>
+        <column xsi:type="datetime" name="confirmed_at" nullable="true" comment="Confirmed at UTC"/>
+        <column xsi:type="smallint" name="consent_version" nullable="false" unsigned="true" comment="Consent text version"/>
+        <column xsi:type="varchar" name="confirm_hash" length="64" nullable="true" comment="Confirmation token hash"/>
+        <column xsi:type="datetime" name="confirm_expires" nullable="true" comment="Confirmation expiration UTC"/>
+        <column xsi:type="varchar" name="leave_hash" length="64" nullable="true" comment="Unsubscribe token hash"/>
+        <column xsi:type="varchar" name="leave_secret" length="255" nullable="true" comment="Encrypted unsubscribe token"/>
+        <constraint xsi:type="primary" referenceId="PRIMARY"><column name="id"/></constraint>
+        <constraint xsi:type="unique" referenceId="KRAMKIT_BLOG_SUB_STORE_EMAIL"><column name="store_id"/><column name="email"/></constraint>
+        <constraint xsi:type="unique" referenceId="KRAMKIT_BLOG_SUB_CONFIRM"><column name="confirm_hash"/></constraint>
+        <constraint xsi:type="unique" referenceId="KRAMKIT_BLOG_SUB_LEAVE"><column name="leave_hash"/></constraint>
+        <constraint xsi:type="foreign" referenceId="KRAMKIT_BLOG_SUB_STORE" table="kramkit_blog_subscriber" column="store_id" referenceTable="store" referenceColumn="store_id" onDelete="CASCADE"/>
+        <index referenceId="KRAMKIT_BLOG_SUB_EXPIRY"><column name="confirm_expires"/></index>
+    </table>
+    <table name="kramkit_blog_subscription_rate" resource="default" engine="innodb" comment="Blog signup rate counters">
+        <column xsi:type="smallint" name="store_id" nullable="false" unsigned="true" comment="Store view"/>
+        <column xsi:type="varchar" name="source_hash" length="64" nullable="false" comment="Source address keyed hash"/>
+        <column xsi:type="datetime" name="bucket" nullable="false" comment="Hour UTC"/>
+        <column xsi:type="smallint" name="attempts" nullable="false" unsigned="true" default="0" comment="Attempts"/>
+        <constraint xsi:type="primary" referenceId="PRIMARY"><column name="store_id"/><column name="source_hash"/><column name="bucket"/></constraint>
+        <constraint xsi:type="foreign" referenceId="KRAMKIT_BLOG_SUB_RATE_STORE" table="kramkit_blog_subscription_rate" column="store_id" referenceTable="store" referenceColumn="store_id" onDelete="CASCADE"/>
+        <index referenceId="KRAMKIT_BLOG_SUB_RATE_BUCKET"><column name="bucket"/></index>
+    </table>
+    <table name="kramkit_blog_subscription_state" resource="default" engine="innodb" comment="Blog campaign eligibility by store">
+        <column xsi:type="smallint" name="store_id" nullable="false" unsigned="true" comment="Store view"/>
+        <column xsi:type="datetime" name="since_at" nullable="true" comment="Campaign eligibility starts after UTC"/>
+        <constraint xsi:type="primary" referenceId="PRIMARY"><column name="store_id"/></constraint>
+        <constraint xsi:type="foreign" referenceId="KRAMKIT_BLOG_SUB_STATE_STORE" table="kramkit_blog_subscription_state" column="store_id" referenceTable="store" referenceColumn="store_id" onDelete="CASCADE"/>
+    </table>
+    <table name="kramkit_blog_campaign" resource="default" engine="innodb" comment="Blog article email campaign progress">
+        <column xsi:type="int" name="id" identity="true" nullable="false" unsigned="true" comment="Campaign ID"/>
+        <column xsi:type="smallint" name="store_id" nullable="false" unsigned="true" comment="Store view"/>
+        <column xsi:type="int" name="post_id" nullable="false" unsigned="true" comment="Article ID"/>
+        <column xsi:type="datetime" name="publish_at" nullable="false" comment="Publication time at queueing UTC"/>
+        <column xsi:type="datetime" name="opened_at" nullable="false" comment="Queued at UTC"/>
+        <column xsi:type="datetime" name="closed_at" nullable="true" comment="Completed or cancelled at UTC"/>
+        <column xsi:type="int" name="cursor_id" nullable="false" unsigned="true" default="0" comment="Last processed subscriber ID"/>
+        <column xsi:type="smallint" name="retries" nullable="false" unsigned="true" default="0" comment="Preparation attempts for next subscriber"/>
+        <column xsi:type="datetime" name="retry_at" nullable="true" comment="Retry preparation after UTC"/>
+        <column xsi:type="int" name="accepted" nullable="false" unsigned="true" default="0" comment="Messages accepted by transport"/>
+        <column xsi:type="int" name="failed" nullable="false" unsigned="true" default="0" comment="Failed or unconfirmed messages"/>
+        <constraint xsi:type="primary" referenceId="PRIMARY"><column name="id"/></constraint>
+        <constraint xsi:type="unique" referenceId="KRAMKIT_BLOG_CAMPAIGN_STORE_POST"><column name="store_id"/><column name="post_id"/></constraint>
+        <constraint xsi:type="foreign" referenceId="KRAMKIT_BLOG_CAMPAIGN_STORE" table="kramkit_blog_campaign" column="store_id" referenceTable="store" referenceColumn="store_id" onDelete="CASCADE"/>
+        <constraint xsi:type="foreign" referenceId="KRAMKIT_BLOG_CAMPAIGN_POST" table="kramkit_blog_campaign" column="post_id" referenceTable="kramkit_blog_post" referenceColumn="id" onDelete="CASCADE"/>
+        <index referenceId="KRAMKIT_BLOG_CAMPAIGN_WORK"><column name="store_id"/><column name="closed_at"/><column name="retry_at"/></index>
+    </table>
+    <table name="kramkit_blog_customer_comment_rate" resource="default" engine="innodb" comment="Latest GraphQL blog comment by customer">
+        <column xsi:type="int" name="customer_id" nullable="false" unsigned="true" comment="Customer ID"/>
+        <column xsi:type="datetime" name="submitted_at" nullable="false" comment="Last accepted comment at UTC"/>
+        <constraint xsi:type="primary" referenceId="PRIMARY"><column name="customer_id"/></constraint>
+        <constraint xsi:type="foreign" referenceId="KRAMKIT_BLOG_COMMENT_RATE_CUSTOMER" table="kramkit_blog_customer_comment_rate" column="customer_id" referenceTable="customer_entity" referenceColumn="entity_id" onDelete="CASCADE"/>
+    </table>
+    <table name="kramkit_blog_customer_like" resource="default" engine="innodb" comment="GraphQL blog article likes by customer">
+        <column xsi:type="int" name="post_id" nullable="false" unsigned="true" comment="Article ID"/>
+        <column xsi:type="int" name="customer_id" nullable="false" unsigned="true" comment="Customer ID"/>
+        <constraint xsi:type="primary" referenceId="PRIMARY"><column name="post_id"/><column name="customer_id"/></constraint>
+        <constraint xsi:type="foreign" referenceId="KRAMKIT_BLOG_CUSTOMER_LIKE_POST" table="kramkit_blog_customer_like" column="post_id" referenceTable="kramkit_blog_post" referenceColumn="id" onDelete="CASCADE"/>
+        <constraint xsi:type="foreign" referenceId="KRAMKIT_BLOG_CUSTOMER_LIKE_CUSTOMER" table="kramkit_blog_customer_like" column="customer_id" referenceTable="customer_entity" referenceColumn="entity_id" onDelete="CASCADE"/>
+        <index referenceId="KRAMKIT_BLOG_CUSTOMER_LIKE_CUSTOMER_ID"><column name="customer_id"/></index>
+    </table>
+    <table name="kramkit_blog_generation" resource="default" engine="innodb" comment="Publication cache generation">
+        <column xsi:type="int" name="id" unsigned="true" nullable="false"/>
+        <column xsi:type="varchar" name="stamp" length="32" nullable="false"/>
+        <constraint xsi:type="primary" referenceId="PRIMARY"><column name="id"/></constraint>
+    </table>
+</schema>

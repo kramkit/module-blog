@@ -1,0 +1,80 @@
+<?xml version="1.0"?>
+<routes xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="urn:magento:module:Magento_Webapi:etc/webapi.xsd">
+    <route url="/V1/kramkit/blog/articles" method="GET">
+        <service class="KramKit\Blog\Api\ArticleManagementInterface" method="listArticles"/>
+        <resources><resource ref="KramKit_Blog::studio"/></resources>
+    </route>
+    <route url="/V1/kramkit/blog/articles/:id" method="GET">
+        <service class="KramKit\Blog\Api\ArticleManagementInterface" method="getArticle"/>
+        <resources><resource ref="KramKit_Blog::studio"/></resources>
+    </route>
+    <route url="/V1/kramkit/blog/articles" method="POST">
+        <service class="KramKit\Blog\Api\ArticleManagementInterface" method="createArticle"/>
+        <resources><resource ref="KramKit_Blog::studio"/></resources>
+    </route>
+    <route url="/V1/kramkit/blog/articles/:id" method="PUT">
+        <service class="KramKit\Blog\Api\ArticleManagementInterface" method="updateArticle"/>
+        <resources><resource ref="KramKit_Blog::studio"/></resources>
+    </route>
+    <route url="/V1/kramkit/blog/articles/:id" method="DELETE">
+        <service class="KramKit\Blog\Api\ArticleManagementInterface" method="deleteArticle"/>
+        <resources><resource ref="KramKit_Blog::delete"/></resources>
+    </route>
+    <route url="/V1/kramkit/blog/articles/:id/revisions" method="GET">
+        <service class="KramKit\Blog\Api\ArticleManagementInterface" method="listRevisions"/>
+        <resources><resource ref="KramKit_Blog::studio"/></resources>
+    </route>
+    <route url="/V1/kramkit/blog/articles/:id/revisions/:revision" method="GET">
+        <service class="KramKit\Blog\Api\ArticleManagementInterface" method="getRevision"/>
+        <resources><resource ref="KramKit_Blog::studio"/></resources>
+    </route>
+    <route url="/V1/kramkit/blog/articles/:id/revisions/:revision/restore" method="POST">
+        <service class="KramKit\Blog\Api\ArticleManagementInterface" method="restoreRevision"/>
+        <resources><resource ref="KramKit_Blog::studio"/></resources>
+    </route>
+    <route url="/V1/kramkit/blog/terms" method="GET">
+        <service class="KramKit\Blog\Api\TermManagementInterface" method="listTerms"/>
+        <resources><resource ref="KramKit_Blog::terms"/></resources>
+    </route>
+    <route url="/V1/kramkit/blog/terms/:id" method="GET">
+        <service class="KramKit\Blog\Api\TermManagementInterface" method="getTerm"/>
+        <resources><resource ref="KramKit_Blog::terms"/></resources>
+    </route>
+    <route url="/V1/kramkit/blog/terms" method="POST">
+        <service class="KramKit\Blog\Api\TermManagementInterface" method="createTerm"/>
+        <resources><resource ref="KramKit_Blog::terms"/></resources>
+    </route>
+    <route url="/V1/kramkit/blog/terms/:id" method="PUT">
+        <service class="KramKit\Blog\Api\TermManagementInterface" method="updateTerm"/>
+        <resources><resource ref="KramKit_Blog::terms"/></resources>
+    </route>
+    <route url="/V1/kramkit/blog/terms/:id" method="DELETE">
+        <service class="KramKit\Blog\Api\TermManagementInterface" method="deleteTerm"/>
+        <resources><resource ref="KramKit_Blog::terms"/></resources>
+    </route>
+    <route url="/V1/kramkit/blog/comments" method="GET">
+        <service class="KramKit\Blog\Api\CommentManagementInterface" method="listComments"/>
+        <resources><resource ref="KramKit_Blog::moderate"/></resources>
+    </route>
+    <route url="/V1/kramkit/blog/comments/:id" method="GET">
+        <service class="KramKit\Blog\Api\CommentManagementInterface" method="getComment"/>
+        <resources><resource ref="KramKit_Blog::moderate"/></resources>
+    </route>
+    <route url="/V1/kramkit/blog/comments/:id" method="PUT">
+        <service class="KramKit\Blog\Api\CommentManagementInterface" method="editComment"/>
+        <resources><resource ref="KramKit_Blog::moderate"/></resources>
+    </route>
+    <route url="/V1/kramkit/blog/comments/:id/status" method="POST">
+        <service class="KramKit\Blog\Api\CommentManagementInterface" method="moderateComment"/>
+        <resources><resource ref="KramKit_Blog::moderate"/></resources>
+    </route>
+    <route url="/V1/kramkit/blog/comments/:id/replies" method="POST">
+        <service class="KramKit\Blog\Api\CommentManagementInterface" method="replyToComment"/>
+        <resources><resource ref="KramKit_Blog::moderate"/></resources>
+    </route>
+    <route url="/V1/kramkit/blog/comments/:id" method="DELETE">
+        <service class="KramKit\Blog\Api\CommentManagementInterface" method="deleteComment"/>
+        <resources><resource ref="KramKit_Blog::moderate"/></resources>
+    </route>
+</routes>

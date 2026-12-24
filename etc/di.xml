@@ -1,0 +1,45 @@
+<?xml version="1.0"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:framework:ObjectManager/etc/config.xsd">
+    <type name="KramKit\Blog\Model\Merchandising\Matches">
+        <arguments>
+            <argument name="catalog" xsi:type="object">KramKit\Blog\Model\Catalog\Proxy</argument>
+        </arguments>
+    </type>
+    <virtualType name="DefaultWYSIWYGValidator">
+        <arguments>
+            <argument name="attributesAllowedByTags" xsi:type="array">
+                <item name="div" xsi:type="array">
+                    <item name="data-selection" xsi:type="string">data-selection</item>
+                    <item name="data-article-id" xsi:type="string">data-article-id</item>
+                    <item name="data-article-ids" xsi:type="string">data-article-ids</item>
+                    <item name="data-limit" xsi:type="string">data-limit</item>
+                    <item name="data-term" xsi:type="string">data-term</item>
+                    <!-- Hyvä adds this flag to the Page Builder rows and columns around a placement. -->
+                    <item name="data-background-lazy-load" xsi:type="string">data-background-lazy-load</item>
+                </item>
+            </argument>
+        </arguments>
+    </virtualType>
+    <type name="Magento\Framework\Console\CommandList">
+        <arguments>
+            <argument name="commands" xsi:type="array">
+                <item name="kramkit_blog_match_products" xsi:type="object">KramKit\Blog\Console\Command\MatchProductsCommand</item>
+                <item name="kramkit_blog_export" xsi:type="object">KramKit\Blog\Console\Command\ExportCommand</item>
+                <item name="kramkit_blog_import" xsi:type="object">KramKit\Blog\Console\Command\ImportCommand</item>
+            </argument>
+        </arguments>
+    </type>
+    <type name="Magento\Config\Model\Config\TypePool">
+        <arguments>
+            <argument name="sensitive" xsi:type="array">
+                <item name="kramkit_blog/assistant/api_key" xsi:type="string">1</item>
+            </argument>
+            <argument name="environment" xsi:type="array">
+                <item name="kramkit_blog/assistant/endpoint" xsi:type="string">1</item>
+            </argument>
+        </arguments>
+    </type>
+    <preference for="KramKit\Blog\Api\ArticleManagementInterface" type="KramKit\Blog\Model\Api\ArticleManagement"/>
+    <preference for="KramKit\Blog\Api\TermManagementInterface" type="KramKit\Blog\Model\Api\TermManagement"/>
+    <preference for="KramKit\Blog\Api\CommentManagementInterface" type="KramKit\Blog\Model\Api\CommentManagement"/>
+</config>

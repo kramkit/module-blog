@@ -1,0 +1,42 @@
+<?php
+/** @var \KramKit\Blog\Block\Adminhtml\Studio $block */
+$kind = $block->kind();
+$kinds = $block->kinds();
+$terms = $block->terms($kind);
+$indexed = array_column($terms, 'name', 'id');
+$stores = $block->storeOptions();
+?>
+<div class="kkb-heading">
+    <div><h1><?= $block->escapeHtml(__('Taxonomy')) ?></h1>
+        <p><?= $block->escapeHtml(__('Manage the categories, tags, authors and series that readers use to discover articles.')) ?></p></div>
+    <a class="kkb-button kkb-primary" href="<?= $block->escapeUrl($block->url('term/edit', ['kind' => $kind])) ?>"><?= $block->escapeHtml(__('New term')) ?></a>
+</div>
+<nav class="kkb-tabs" aria-label="<?= $block->escapeHtmlAttr(__('Term types')) ?>">
+    <?php foreach ($kinds as $key => $label): ?>
+        <a href="<?= $block->escapeUrl($block->url('term/index', ['kind' => $key])) ?>"
+            <?= $key === $kind ? 'aria-current="page"' : '' ?>><?= $block->escapeHtml($label) ?></a>
+    <?php endforeach; ?>
+</nav>
+<section class="kkb-card kkb-table-scroll" aria-label="<?= $block->escapeHtmlAttr($kinds[$kind]) ?>">
+    <table class="kkb-table">
+        <thead><tr><th scope="col"><?= $block->escapeHtml(__('Name')) ?></th>
+            <?php if ($kind === 'category'): ?><th scope="col"><?= $block->escapeHtml(__('Parent category')) ?></th><?php endif; ?>
+            <th scope="col"><?= $block->escapeHtml(__('Status')) ?></th>
+            <th scope="col"><?= $block->escapeHtml(__('Store views')) ?></th>
+            <th scope="col"><?= $block->escapeHtml(__('Position')) ?></th>
+        </tr></thead>
+        <tbody>
+            <?php foreach ($terms as $term): ?>
+                <tr>
+                    <td><a class="kkb-row-title" href="<?= $block->escapeUrl($block->url('term/edit', ['id' => $term['id']])) ?>"><?= $block->escapeHtml($term['name']) ?></a>
+                        <span class="kkb-muted kkb-meta">/<?= $block->escapeHtml($term['slug']) ?></span></td>
+                    <?php if ($kind === 'category'): ?><td><?= $block->escapeHtml($indexed[$term['parent_id']] ?? '—') ?></td><?php endif; ?>
+                    <td><span class="kkb-state <?= $term['enabled'] ? 'kkb-state-live' : 'kkb-state-archived' ?>"><?= $block->escapeHtml($term['enabled'] ? __('Enabled') : __('Disabled')) ?></span></td>
+                    <td><?= $block->escapeHtml(implode(', ', array_map(static fn ($id) => $stores[$id] ?? '#' . $id, $term['store_ids']))) ?></td>
+                    <td><?= (int) $term['position'] ?></td>
+                </tr>
+            <?php endforeach; ?>
+            <?php if (!$terms): ?><tr><td class="kkb-empty" colspan="<?= $kind === 'category' ? 5 : 4 ?>"><?= $block->escapeHtml(__('No terms of this type yet.')) ?></td></tr><?php endif; ?>
+        </tbody>
+    </table>
+</section>

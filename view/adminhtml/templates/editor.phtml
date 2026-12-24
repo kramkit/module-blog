@@ -1,0 +1,393 @@
+<?php
+/** @var \KramKit\Blog\Block\Adminhtml\Studio $block */
+$current = $block->post();
+$post = $block->postForm($current);
+$id = (int) $current['id'];
+$locked = $current['status'] === 'published' && !$block->can('publish');
+$statuses = $block->statuses();
+$state = $block->workflow($current);
+$revisions = $block->revisionList($id);
+$assistantHost = $locked ? '' : $block->assistantHost();
+$assistantCover = $assistantHost && $block->assistantCoverAvailable();
+?>
+<div class="kkb-heading">
+    <div>
+        <a class="kkb-back" href="<?= $block->escapeUrl($block->url('studio/index')) ?>"><?= $block->escapeHtml(__('All articles')) ?></a>
+        <h1><?= $block->escapeHtml($id ? $current['title'] : __('New article')) ?></h1>
+        <div class="kkb-inline"><span class="kkb-state kkb-state-<?= $block->escapeHtmlAttr($state) ?>"><?= $block->escapeHtml($statuses[$state] ?? $state) ?></span>
+            <?php if ($id): ?><span class="kkb-muted"><?= $block->escapeHtml(__('Version %1 · Article #%2', $current['version'], $id)) ?></span><?php endif; ?>
+        </div>
+    </div>
+    <div class="kkb-heading-actions">
+        <?php if ($state === 'live'): ?>
+            <?php $storeId = (int) ($current['store_ids'][0] ?? 0); ?>
+            <a class="kkb-button" href="<?= $block->escapeUrl($block->links()->post($current, $storeId ?: null)) ?>" target="_blank" rel="noopener noreferrer"><?= $block->escapeHtml(__('View storefront')) ?></a>
+        <?php endif; ?>
+        <button type="button" class="kkb-button" data-preview-button hidden><?= $block->escapeHtml(__('Preview edits')) ?></button>
+        <?php if (!$locked): ?><button type="submit" form="kkb-post-form" class="kkb-button kkb-primary"><?= $block->escapeHtml(__('Save article')) ?></button><?php endif; ?>
+    </div>
+</div>
+<?php if ($locked): ?><p class="kkb-callout"><?= $block->escapeHtml(__('Your role can read this article and duplicate it as a draft. Publishing permission is required to edit it.')) ?></p><?php endif; ?>
+<div class="kkb-recovery kkb-callout" data-recovery hidden>
+    <span data-recovery-message><?= $block->escapeHtml(__('Unsaved edits are available from this browser.')) ?></span>
+    <button type="button" class="kkb-button" data-recover><?= $block->escapeHtml(__('Recover edits')) ?></button>
+    <button type="button" class="kkb-button" data-discard-recovery><?= $block->escapeHtml(__('Discard recovery')) ?></button>
+</div>
+<form id="kkb-post-form" method="post" action="<?= $block->escapeUrl($block->url('post/save', $id ? ['id' => $id] : [])) ?>"
+      data-editor-form data-editable="<?= $locked ? 0 : 1 ?>"
+      data-draft-scope="<?= $block->escapeHtmlAttr($block->draftScope($current)) ?>" data-version="<?= (int) $current['version'] ?>"
+      data-saved="<?= $block->param('saved') === '1' ? 1 : 0 ?>"
+      data-pending-edits="<?= $post !== $current ? 1 : 0 ?>"
+      data-recovery-conflict="<?= $block->escapeHtmlAttr(__('The article changed after these edits were saved locally. Review recovered edits before saving.')) ?>"
+      data-upload-url="<?= $block->escapeUrl($block->url('media/upload')) ?>"
+      data-upload-failed="<?= $block->escapeHtmlAttr(__('The upload failed. Try another image.')) ?>"
+      data-uploading="<?= $block->escapeHtmlAttr(__('Uploading image…')) ?>"
+      data-uploaded="<?= $block->escapeHtmlAttr(__('Image uploaded. Save the article to keep this change.')) ?>">
+    <input type="hidden" name="form_key" value="<?= $block->escapeHtmlAttr($block->formKey()) ?>">
+    <input type="hidden" name="post[version]" value="<?= (int) $current['version'] ?>">
+    <fieldset class="kkb-editor-grid" <?= $locked ? 'disabled' : '' ?>>
+        <legend class="kkb-sr-only"><?= $block->escapeHtml(__('Article editor')) ?></legend>
+        <div class="kkb-stack">
+            <section class="kkb-card kkb-panel" aria-labelledby="kkb-writing-title">
+                <h2 id="kkb-writing-title"><?= $block->escapeHtml(__('Writing')) ?></h2>
+                <label class="kkb-field"><span><?= $block->escapeHtml(__('Title')) ?></span>
+                    <input type="text" class="kkb-title-input" name="post[title]" required maxlength="255" value="<?= $block->escapeFormValue($post['title'] ?? '') ?>">
+                </label>
+                <label class="kkb-field"><span><?= $block->escapeHtml(__('URL key')) ?></span>
+                    <input type="text" name="post[slug]" maxlength="180" pattern="[a-z0-9]+(?:-[a-z0-9]+)*" value="<?= $block->escapeFormValue($post['slug'] ?? '') ?>">
+                    <small><?= $block->escapeHtml(__('Leave blank to generate from the title.')) ?></small>
+                </label>
+                <label class="kkb-field"><span><?= $block->escapeHtml(__('Excerpt')) ?></span>
+                    <textarea name="post[excerpt]" rows="3" maxlength="5000" placeholder="<?= $block->escapeHtmlAttr(__('Optional summary for article listings')) ?>"><?= $block->escapeFormValue($post['excerpt'] ?? '') ?></textarea>
+                </label>
+                <div class="kkb-field">
+                    <label id="kkb-body-label" for="kkb-body-field"><?= $block->escapeHtml(__('Article body')) ?></label>
+                    <div class="kkb-editor" data-body-editor>
+                        <div class="kkb-builder-toolbar" data-builder-tools hidden>
+                            <div class="kkb-builder-modes" role="group" aria-label="<?= $block->escapeHtmlAttr(__('Article editing mode')) ?>">
+                                <button type="button" class="kkb-button" data-builder-mode="blocks" aria-pressed="true"><?= $block->escapeHtml(__('Blocks')) ?></button>
+                                <button type="button" class="kkb-button" data-builder-mode="html" aria-pressed="false"><?= $block->escapeHtml(__('HTML')) ?></button>
+                            </div>
+                            <div class="kkb-inline" role="group" aria-label="<?= $block->escapeHtmlAttr(__('Edit history')) ?>">
+                                <button type="button" class="kkb-button" data-builder-history="undo"><?= $block->escapeHtml(__('Undo')) ?></button>
+                                <button type="button" class="kkb-button" data-builder-history="redo"><?= $block->escapeHtml(__('Redo')) ?></button>
+                            </div>
+                        </div>
+                        <div data-builder hidden>
+                            <details class="kkb-builder-outline">
+                                <summary><?= $block->escapeHtml(__('Article outline')) ?></summary>
+                                <div data-builder-outline></div>
+                            </details>
+                            <ol class="kkb-blocks" data-builder-list aria-label="<?= $block->escapeHtmlAttr(__('Article blocks')) ?>"></ol>
+                            <div class="kkb-builder-insert">
+                                <label class="kkb-sr-only" for="kkb-block-type"><?= $block->escapeHtml(__('Block type')) ?></label>
+                                <select id="kkb-block-type" data-builder-type>
+                                    <?php foreach (['p' => __('Paragraph'), 'h2' => __('Heading 2'), 'h3' => __('Heading 3'),
+                                        'h4' => __('Heading 4'), 'image' => __('Image'), 'ul' => __('Bulleted list'),
+                                        'ol' => __('Numbered list'), 'blockquote' => __('Quote'), 'button' => __('Button link'),
+                                        'hr' => __('Divider'), 'pre' => __('Code'), 'raw' => __('HTML')] as $type => $label): ?>
+                                        <option value="<?= $block->escapeHtmlAttr($type) ?>"><?= $block->escapeHtml($label) ?></option>
+                                    <?php endforeach; ?>
+                                </select>
+                                <button type="button" class="kkb-button kkb-primary" data-builder-add><?= $block->escapeHtml(__('Add block')) ?></button>
+                            </div>
+                        </div>
+                        <textarea id="kkb-body-field" class="kkb-source-field" name="post[body]" rows="18" spellcheck="false"><?= $block->escapeFormValue($post['body'] ?? '') ?></textarea>
+                    </div>
+                    <p class="kkb-feedback" role="status" data-builder-feedback></p>
+                    <small><?= $block->escapeHtml(__('Select a block to insert after it, or add at the end. Use HTML mode to edit the complete source.')) ?></small>
+                </div>
+            </section>
+            <?php if (!$locked): ?>
+                <section class="kkb-card kkb-panel kkb-writing-tools" aria-labelledby="kkb-writing-tools-title"
+                         data-writing-tools data-assist-provider="<?= $block->escapeHtmlAttr($assistantHost) ?>"
+                         data-assist-url="<?= $assistantHost ? $block->escapeUrl($block->url('post/assist', $id ? ['id' => $id] : [])) : '' ?>" hidden>
+                    <h2 id="kkb-writing-tools-title"><?= $block->escapeHtml(__('Writing tools')) ?></h2>
+                    <div class="kkb-inline">
+                        <button type="button" class="kkb-button" data-writing-local="outline"><?= $block->escapeHtml(__('Start an outline')) ?></button>
+                        <button type="button" class="kkb-button" data-writing-local="excerpt"><?= $block->escapeHtml(__('Extract an excerpt')) ?></button>
+                        <button type="button" class="kkb-button" data-writing-local="description"><?= $block->escapeHtml(__('Extract a search description')) ?></button>
+                    </div>
+                    <?php if ($assistantHost): ?>
+                        <details class="kkb-external-assist">
+                            <summary><?= $block->escapeHtml(__('AI writing assistant')) ?></summary>
+                            <p><?= $block->escapeHtml(__('Requesting a suggestion sends the text below to %1. Review it before sending and omit confidential or personal data.', $assistantHost)) ?></p>
+                            <label class="kkb-field"><span><?= $block->escapeHtml(__('Writing task')) ?></span>
+                                <select data-writing-task>
+                                    <option value="outline"><?= $block->escapeHtml(__('Draft an outline')) ?></option>
+                                    <option value="title"><?= $block->escapeHtml(__('Suggest a title')) ?></option>
+                                    <option value="rewrite"><?= $block->escapeHtml(__('Rewrite a passage')) ?></option>
+                                    <option value="excerpt"><?= $block->escapeHtml(__('Suggest an excerpt')) ?></option>
+                                    <option value="description"><?= $block->escapeHtml(__('Suggest a search description')) ?></option>
+                                    <option value="review"><?= $block->escapeHtml(__('Review for improvements')) ?></option>
+                                    <?php if ($assistantCover): ?>
+                                        <option value="cover"><?= $block->escapeHtml(__('Suggest a cover image')) ?></option>
+                                    <?php endif; ?>
+                                </select>
+                            </label>
+                            <label class="kkb-field"><span><?= $block->escapeHtml(__('Text to share')) ?></span>
+                                <textarea rows="5" maxlength="6000" data-writing-input></textarea>
+                            </label>
+                            <?php if ($assistantCover): ?>
+                                <p id="kkb-cover-cost" class="kkb-muted" data-writing-cover-cost hidden><?= $block->escapeHtml(__('Image generation may incur provider charges, even if you close the preview without using it.')) ?></p>
+                            <?php endif; ?>
+                            <div class="kkb-inline">
+                                <button type="button" class="kkb-button" data-writing-copy><?= $block->escapeHtml(__('Copy article text here')) ?></button>
+                                <button type="button" class="kkb-button" data-writing-request><?= $block->escapeHtml(__('Send text for a suggestion')) ?></button>
+                            </div>
+                        </details>
+                    <?php endif; ?>
+                    <p class="kkb-feedback" role="status" data-writing-status></p>
+                    <div class="kkb-suggestion" data-writing-suggestion hidden>
+                        <label class="kkb-field"><span><?= $block->escapeHtml(__('Review and edit suggestion')) ?></span>
+                            <textarea rows="6" maxlength="8000" data-writing-output></textarea>
+                        </label>
+                        <div class="kkb-inline">
+                            <button type="button" class="kkb-button kkb-primary" data-writing-apply></button>
+                            <button type="button" class="kkb-button" data-writing-close><?= $block->escapeHtml(__('Close suggestion')) ?></button>
+                        </div>
+                    </div>
+                    <?php if ($assistantCover): ?>
+                        <div class="kkb-suggestion" data-writing-cover hidden>
+                            <canvas class="kkb-cover-preview" role="img" aria-label="<?= $block->escapeHtmlAttr(__('Suggested cover image preview')) ?>"></canvas>
+                            <p><?= $block->escapeHtml(__('Review the image for accuracy and suitability. If you use it, review the cover image alternative text before saving.')) ?></p>
+                            <div class="kkb-inline">
+                                <button type="button" class="kkb-button kkb-primary" data-writing-cover-apply><?= $block->escapeHtml(__('Use as cover image')) ?></button>
+                                <button type="button" class="kkb-button" data-writing-cover-close><?= $block->escapeHtml(__('Close preview')) ?></button>
+                            </div>
+                        </div>
+                    <?php endif; ?>
+                </section>
+            <?php endif; ?>
+            <section class="kkb-card kkb-panel" aria-labelledby="kkb-media-title">
+                <h2 id="kkb-media-title"><?= $block->escapeHtml(__('Cover image')) ?></h2>
+                <img class="kkb-cover-thumb" alt="<?= $block->escapeFormValue($post['image_alt'] ?? '') ?>"
+                    <?php if (!empty($post['image'])): ?> src="<?= $block->escapeUrl($block->links()->image($post['image'])) ?>"
+                    <?php else: ?> hidden<?php endif; ?>>
+                <label class="kkb-field"><span><?= $block->escapeHtml(__('Media path or HTTPS URL')) ?></span>
+                    <input type="text" name="post[image]" maxlength="1024" value="<?= $block->escapeFormValue($post['image'] ?? '') ?>">
+                </label>
+                <label class="kkb-field"><span><?= $block->escapeHtml(__('Alternative text')) ?></span>
+                    <input type="text" name="post[image_alt]" maxlength="255" value="<?= $block->escapeFormValue($post['image_alt'] ?? '') ?>">
+                </label>
+                <label class="kkb-upload" data-upload-label hidden><?= $block->escapeHtml(__('Upload cover image')) ?>
+                    <input type="file" data-image-upload="cover" accept="image/jpeg,image/png,image/gif,image/webp">
+                </label>
+                <p class="kkb-feedback" role="status" data-upload-feedback></p>
+            </section>
+            <section class="kkb-card kkb-panel" aria-labelledby="kkb-organization-title">
+                <h2 id="kkb-organization-title"><?= $block->escapeHtml(__('Organization and related content')) ?></h2>
+                <div class="kkb-field-grid">
+                    <?php foreach (\KramKit\Blog\Model\Adminhtml\Fields::TERM_FIELDS as $field => $kind): ?>
+                        <?php
+                        $selected = $block->ids($post[$field] ?? null);
+                        $terms = array_column($block->terms($kind), null, 'id');
+                        $order = array_intersect_key(array_flip($selected), $terms);
+                        $terms = array_replace($order, $terms);
+                        $selectId = 'kkb-tax-' . $field;
+                        ?>
+                        <div class="kkb-field">
+                            <label for="<?= $block->escapeHtmlAttr($selectId) ?>"><?= $block->escapeHtml($block->kinds()[$kind]) ?></label>
+                            <select id="<?= $block->escapeHtmlAttr($selectId) ?>" name="post[<?= $block->escapeHtmlAttr($field) ?>][]" multiple size="5">
+                                <?php foreach ($terms as $term): ?>
+                                    <option value="<?= (int) $term['id'] ?>" <?= in_array((int) $term['id'], $selected, true) ? 'selected' : '' ?>><?= $block->escapeHtml($term['name']) ?><?= $term['enabled'] ? '' : ' · ' . $block->escapeHtml(__('Disabled')) ?></option>
+                                <?php endforeach; ?>
+                            </select>
+                            <?php if ($terms): ?>
+                                <div class="kkb-inline" data-reorder-controls hidden>
+                                    <button type="button" data-move-option="up" class="kkb-text-button" aria-label="<?= $block->escapeHtmlAttr(__('Move selected %1 up', $block->kinds()[$kind])) ?>"><?= $block->escapeHtml(__('Move up')) ?></button>
+                                    <button type="button" data-move-option="down" class="kkb-text-button" aria-label="<?= $block->escapeHtmlAttr(__('Move selected %1 down', $block->kinds()[$kind])) ?>"><?= $block->escapeHtml(__('Move down')) ?></button>
+                                </div>
+                            <?php elseif ($block->can('terms')): ?>
+                                <a href="<?= $block->escapeUrl($block->url('term/edit', ['kind' => $kind])) ?>"><?= $block->escapeHtml(__('Create a term')) ?></a>
+                            <?php endif; ?>
+                        </div>
+                    <?php endforeach; ?>
+                    <label class="kkb-field"><span><?= $block->escapeHtml(__('Series part number')) ?></span>
+                        <input type="number" min="0" max="4294967295" name="post[part]" value="<?= (int) ($post['part'] ?? 0) ?>">
+                    </label>
+                    <?php foreach ([
+                        'related_ids' => ['article', __('Related articles'), __('Find an article by title, URL key or ID'), __('Article IDs'), true],
+                        'skus' => ['product', __('Related products'), __('Find a product by SKU or name'), __('Product SKUs'), $block->getAuthorization()->isAllowed('Magento_Catalog::products')],
+                    ] as $field => [$type, $label, $searchLabel, $manualLabel, $canSearch]): ?>
+                        <?php
+                        $currentValues = $post[$field] ?? [];
+                        $parsedValues = is_array($currentValues) ? $currentValues : str_getcsv($currentValues, ',', '"', '');
+                        $pickerValues = array_values(array_filter(array_map(static fn ($value) => trim((string) $value), $parsedValues), 'strlen'));
+                        $manualValue = implode(', ', array_map(
+                            static fn (string $value): string => strpbrk($value, ',"') === false
+                                ? $value : '"' . str_replace('"', '""', $value) . '"',
+                            $pickerValues
+                        ));
+                        ?>
+                        <div class="kkb-field kkb-picker" data-picker data-picker-field="<?= $block->escapeHtmlAttr($field) ?>"
+                             data-picker-type="<?= $block->escapeHtmlAttr($type) ?>"
+                             data-picker-values="<?= $block->escapeFormValue(json_encode($pickerValues, JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE)) ?>"
+                             data-picker-url="<?= $block->escapeUrl($block->url('post/suggest', $id ? ['id' => $id] : [])) ?>"
+                             data-picker-loading="<?= $block->escapeHtmlAttr(__('Searching…')) ?>"
+                             data-picker-empty="<?= $block->escapeHtmlAttr(__('No matches found.')) ?>"
+                             data-picker-error="<?= $block->escapeHtmlAttr(__('Search is unavailable. Use manual entry below.')) ?>"
+                             data-picker-results="<?= $block->escapeHtmlAttr(__('%1 result(s) available.')) ?>"
+                             data-picker-remove="<?= $block->escapeHtmlAttr(__('Remove %1')) ?>"
+                             data-picker-up="<?= $block->escapeHtmlAttr(__('Move %1 earlier')) ?>"
+                             data-picker-down="<?= $block->escapeHtmlAttr(__('Move %1 later')) ?>"
+                             data-picker-added="<?= $block->escapeHtmlAttr(__('%1 added.')) ?>"
+                             data-picker-removed="<?= $block->escapeHtmlAttr(__('%1 removed.')) ?>">
+                            <label for="kkb-manual-<?= $block->escapeHtmlAttr($field) ?>" data-picker-label><?= $block->escapeHtml($label) ?></label>
+                            <?php if ($canSearch): ?>
+                                <div class="kkb-picker-search" data-picker-search hidden>
+                                    <label class="kkb-sr-only" for="kkb-find-<?= $block->escapeHtmlAttr($field) ?>"><?= $block->escapeHtml($searchLabel) ?></label>
+                                    <div class="kkb-picker-query">
+                                        <input type="search" id="kkb-find-<?= $block->escapeHtmlAttr($field) ?>" maxlength="80" autocomplete="off" data-picker-query
+                                               aria-controls="kkb-results-<?= $block->escapeHtmlAttr($field) ?>" placeholder="<?= $block->escapeHtmlAttr($searchLabel) ?>">
+                                        <button class="kkb-button" type="button" data-picker-run><?= $block->escapeHtml(__('Find')) ?></button>
+                                    </div>
+                                    <ul id="kkb-results-<?= $block->escapeHtmlAttr($field) ?>" class="kkb-picker-results" data-picker-results-list hidden></ul>
+                                </div>
+                            <?php endif; ?>
+                            <p class="kkb-picker-status" role="status" data-picker-status></p>
+                            <ol class="kkb-picker-selected" data-picker-selected-list aria-label="<?= $block->escapeHtmlAttr($label) ?>" hidden></ol>
+                            <label for="kkb-manual-<?= $block->escapeHtmlAttr($field) ?>" data-picker-manual-label hidden><?= $block->escapeHtml($manualLabel) ?></label>
+                            <input type="text" id="kkb-manual-<?= $block->escapeHtmlAttr($field) ?>" name="post[<?= $block->escapeHtmlAttr($field) ?>]" data-picker-manual
+                                   aria-describedby="kkb-picker-help-<?= $block->escapeHtmlAttr($field) ?>" value="<?= $block->escapeFormValue($manualValue) ?>">
+                            <small id="kkb-picker-help-<?= $block->escapeHtmlAttr($field) ?>"><?= $block->escapeHtml($type === 'product' ? __('Enter SKUs in display order, separated by commas. Quote any SKU containing a comma.') : __('Enter IDs in display order, separated by commas.')) ?></small>
+                        </div>
+                    <?php endforeach; ?>
+                </div>
+                <?php if (!$locked && $block->getAuthorization()->isAllowed('Magento_Catalog::products')): ?>
+                    <?= $block->getChildHtml('product_suggestions') ?>
+                <?php endif; ?>
+            </section>
+            <?php if (!$locked && $block->getAuthorization()->isAllowed('Magento_Cms::block') && $block->getChildBlock('visual')): ?>
+                <?= $block->getChildBlock('visual')->setData('article', $post)->toHtml() ?>
+            <?php endif; ?>
+            <section class="kkb-card kkb-panel" aria-labelledby="kkb-seo-title">
+                <h2 id="kkb-seo-title"><?= $block->escapeHtml(__('Search appearance')) ?></h2>
+                <label class="kkb-field"><span><?= $block->escapeHtml(__('Meta title')) ?></span>
+                    <input type="text" maxlength="255" name="post[meta_title]" value="<?= $block->escapeFormValue($post['meta_title'] ?? '') ?>">
+                </label>
+                <label class="kkb-field"><span><?= $block->escapeHtml(__('Meta description')) ?></span>
+                    <textarea rows="3" maxlength="1024" name="post[meta_description]"><?= $block->escapeFormValue($post['meta_description'] ?? '') ?></textarea>
+                </label>
+                <label class="kkb-field"><span><?= $block->escapeHtml(__('Translation key')) ?></span>
+                    <input type="text" name="post[translation_key]" maxlength="80" pattern="[a-z0-9]+(?:-[a-z0-9]+)*"
+                           value="<?= $block->escapeFormValue($post['translation_key'] ?? '') ?>">
+                    <small><?= $block->escapeHtml(__('Use the same key on localized versions of this article to connect their language alternates. Use lowercase letters, digits and hyphens.')) ?></small>
+                </label>
+                <label class="kkb-field"><span><?= $block->escapeHtml(__('Canonical URL override')) ?></span>
+                    <input type="url" name="post[canonical]" maxlength="1024" value="<?= $block->escapeFormValue($post['canonical'] ?? '') ?>">
+                </label>
+                <label class="kkb-check"><input type="checkbox" name="post[noindex]" value="1" <?= !empty($post['noindex']) ? 'checked' : '' ?>><?= $block->escapeHtml(__('Ask search engines not to index this article')) ?></label>
+            </section>
+        </div>
+        <aside class="kkb-stack">
+            <section class="kkb-card kkb-panel" aria-labelledby="kkb-publish-title">
+                <h2 id="kkb-publish-title"><?= $block->escapeHtml(__('Publishing')) ?></h2>
+                <label class="kkb-field"><span><?= $block->escapeHtml(__('Editorial status')) ?></span>
+                    <select name="post[status]">
+                        <?php foreach (\KramKit\Blog\Model\Adminhtml\Fields::POST_STATUS as $status): ?>
+                            <?php if ($status === 'published' && !$block->can('publish') && !$locked) { continue; } ?>
+                            <option value="<?= $block->escapeHtmlAttr($status) ?>" <?= $status === $post['status'] ? 'selected' : '' ?>><?= $block->escapeHtml($statuses[$status]) ?></option>
+                        <?php endforeach; ?>
+                    </select>
+                </label>
+                <label class="kkb-field"><span><?= $block->escapeHtml(__('Publish at (UTC)')) ?></span>
+                    <input type="datetime-local" name="post[publish_at]" step="1" value="<?= $block->escapeHtmlAttr($block->localDate($post['publish_at'] ?? null)) ?>">
+                    <small><?= $block->escapeHtml(__('With Published selected, a blank date publishes immediately. A future date schedules publication.')) ?></small>
+                </label>
+                <label class="kkb-field"><span><?= $block->escapeHtml(__('Expire at (UTC)')) ?></span>
+                    <input type="datetime-local" name="post[expire_at]" step="1" value="<?= $block->escapeHtmlAttr($block->localDate($post['expire_at'] ?? null)) ?>">
+                </label>
+                <label class="kkb-field"><span><?= $block->escapeHtml(__('Review due (UTC)')) ?></span>
+                    <input type="datetime-local" name="post[review_at]" step="1" value="<?= $block->escapeHtmlAttr($block->localDate($post['review_at'] ?? null)) ?>">
+                </label>
+                <label class="kkb-check"><input type="checkbox" name="post[featured]" value="1" <?= !empty($post['featured']) ? 'checked' : '' ?>><?= $block->escapeHtml(__('Featured article')) ?></label>
+                <label class="kkb-check"><input type="checkbox" name="post[allow_comments]" value="1" <?= !empty($post['allow_comments']) ? 'checked' : '' ?>><?= $block->escapeHtml(__('Accept comments')) ?></label>
+            </section>
+            <section class="kkb-card kkb-panel" aria-labelledby="kkb-visibility-title">
+                <h2 id="kkb-visibility-title"><?= $block->escapeHtml(__('Audience')) ?></h2>
+                <label class="kkb-field"><span><?= $block->escapeHtml(__('Store views')) ?></span>
+                    <select name="post[store_ids][]" multiple required size="4">
+                        <?php foreach ($block->storeOptions() as $key => $label): ?>
+                            <option value="<?= (int) $key ?>" <?= in_array($key, $block->ids($post['store_ids'] ?? null), true) ? 'selected' : '' ?>><?= $block->escapeHtml($label) ?></option>
+                        <?php endforeach; ?>
+                    </select>
+                    <small><?= $block->escapeHtml(__('All Store Views overrides individual store views.')) ?></small>
+                </label>
+                <label class="kkb-field"><span><?= $block->escapeHtml(__('Customer groups')) ?></span>
+                    <select name="post[group_ids][]" multiple size="4">
+                        <?php foreach ($block->groupOptions() as $key => $label): ?>
+                            <option value="<?= (int) $key ?>" <?= in_array($key, $block->ids($post['group_ids'] ?? null), true) ? 'selected' : '' ?>><?= $block->escapeHtml($label) ?></option>
+                        <?php endforeach; ?>
+                    </select>
+                    <small><?= $block->escapeHtml(__('Leave the selection empty for all groups.')) ?></small>
+                </label>
+            </section>
+            <section class="kkb-card kkb-panel" aria-labelledby="kkb-checklist-title" data-checklist hidden>
+                <h2 id="kkb-checklist-title"><?= $block->escapeHtml(__('Publication checklist')) ?></h2>
+                <ul class="kkb-checklist" data-ready="<?= $block->escapeHtmlAttr(__('Ready')) ?>" data-incomplete="<?= $block->escapeHtmlAttr(__('Incomplete')) ?>">
+                    <li data-check="title"><?= $block->escapeHtml(__('Title entered')) ?><span></span></li>
+                    <li data-check="body"><?= $block->escapeHtml(__('Article body has content')) ?><span></span></li>
+                    <li data-check="store_ids"><?= $block->escapeHtml(__('Store view selected')) ?><span></span></li>
+                    <li data-check="meta_description"><?= $block->escapeHtml(__('Meta description written')) ?><span></span></li>
+                    <li data-check="image_alt"><?= $block->escapeHtml(__('Cover image has alternative text if used')) ?><span></span></li>
+                </ul>
+            </section>
+            <section class="kkb-card kkb-panel" aria-labelledby="kkb-notes-title">
+                <h2 id="kkb-notes-title"><?= $block->escapeHtml(__('Editorial notes')) ?></h2>
+                <label class="kkb-field"><span><?= $block->escapeHtml(__('Internal handoff notes')) ?></span>
+                    <textarea rows="5" maxlength="15000" name="post[notes]"><?= $block->escapeFormValue($post['notes'] ?? '') ?></textarea>
+                </label>
+            </section>
+        </aside>
+    </fieldset>
+</form>
+<?php if ($id): ?>
+    <?php if ($block->getChildBlock('editions')): ?>
+        <?= $block->getChildBlock('editions')->setData('article', $current)->toHtml() ?>
+    <?php endif; ?>
+    <section class="kkb-card kkb-panel kkb-revisions" aria-labelledby="kkb-revisions-title">
+        <div class="kkb-section-heading">
+            <h2 id="kkb-revisions-title"><?= $block->escapeHtml(__('Revision history')) ?></h2>
+            <div class="kkb-inline">
+                <a class="kkb-button" href="<?= $block->escapeUrl($block->url('post/preview', ['id' => $id])) ?>"><?= $block->escapeHtml(__('Preview saved article')) ?></a>
+                <form method="post" action="<?= $block->escapeUrl($block->url('post/duplicate', ['id' => $id])) ?>">
+                    <input type="hidden" name="form_key" value="<?= $block->escapeHtmlAttr($block->formKey()) ?>">
+                    <button class="kkb-button" type="submit"><?= $block->escapeHtml(__('Duplicate as draft')) ?></button>
+                </form>
+            </div>
+        </div>
+        <?php if (!$revisions): ?><p><?= $block->escapeHtml(__('No revisions have been recorded.')) ?></p><?php endif; ?>
+        <ol class="kkb-revision-list">
+            <?php foreach ($revisions as $revision): ?>
+                <li>
+                    <strong><?= $block->escapeHtml(__('Version %1', $revision['version'])) ?></strong>
+                    <span><?= $block->escapeHtml($revision['post']['title'] ?? '') ?></span>
+                    <span class="kkb-muted"><?= $block->escapeHtml(__('%1 · %2 UTC', $revision['actor'], $block->displayDate($revision['created_at']))) ?></span>
+                    <a href="<?= $block->escapeUrl($block->url('post/preview', ['id' => $id, 'revision' => $revision['version']])) ?>"><?= $block->escapeHtml(__('Preview version')) ?></a>
+                    <?php if ((int) $revision['version'] === (int) $current['version']): ?>
+                        <span class="kkb-state kkb-state-live"><?= $block->escapeHtml(__('Current')) ?></span>
+                    <?php elseif (!$locked && (($revision['post']['status'] ?? '') !== 'published' || $block->can('publish'))): ?>
+                        <form method="post" action="<?= $block->escapeUrl($block->url('post/restore', ['id' => $id])) ?>"
+                              data-confirm="<?= $block->escapeHtmlAttr(__('Restore this version as a new revision?')) ?>">
+                            <input type="hidden" name="form_key" value="<?= $block->escapeHtmlAttr($block->formKey()) ?>">
+                            <input type="hidden" name="version" value="<?= (int) $current['version'] ?>">
+                            <input type="hidden" name="revision" value="<?= (int) $revision['version'] ?>">
+                            <button class="kkb-button" type="submit"><?= $block->escapeHtml(__('Restore')) ?></button>
+                        </form>
+                    <?php endif; ?>
+                </li>
+            <?php endforeach; ?>
+        </ol>
+    </section>
+<?php endif; ?>
+<dialog class="kkb-preview-dialog" data-preview-dialog aria-labelledby="kkb-preview-heading">
+    <div class="kkb-dialog-toolbar"><h2 id="kkb-preview-heading"><?= $block->escapeHtml(__('Preview edits')) ?></h2>
+        <button class="kkb-button" type="button" data-preview-close><?= $block->escapeHtml(__('Close')) ?></button>
+    </div>
+    <article class="kkb-preview-article">
+        <h2 data-preview-title></h2>
+        <p class="kkb-preview-excerpt" data-preview-excerpt></p>
+        <div class="kkb-reading" data-preview-body></div>
+    </article>
+</dialog>

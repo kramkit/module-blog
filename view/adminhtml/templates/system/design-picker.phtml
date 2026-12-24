@@ -1,0 +1,40 @@
+<?php
+/** @var \Magento\Framework\Escaper $escaper */
+/** @var string $selectId */
+/** @var array $designs */
+
+use KramKit\Blog\Model\Designs;
+?>
+<details class="kkb-design-picker" hidden
+         data-select-id="<?= $escaper->escapeHtmlAttr($selectId) ?>"
+         data-mage-init='{"KramKit_Blog/js/design-picker":{}}'>
+    <summary><?= $escaper->escapeHtml(__('Compare listing designs')) ?></summary>
+    <p class="kkb-design-picker__hint">
+        <?= $escaper->escapeHtml(__('Previews show how images and text are arranged on a wide screen.')) ?>
+    </p>
+    <p class="kkb-design-picker__hint" data-readonly-note hidden>
+        <?= $escaper->escapeHtml(__('The design is read-only at this scope.')) ?>
+    </p>
+    <div class="kkb-design-picker__grid">
+        <?php foreach ($designs as $key => $design): ?>
+            <?php $cards = count($design['cards']) === 1 ? array_fill(0, 6, $design['cards'][0]) : $design['cards']; ?>
+            <button type="button" class="kkb-design-picker__option"
+                    data-design="<?= $escaper->escapeHtmlAttr($key) ?>" aria-pressed="false" disabled>
+                <span class="kkb-design-picker__preview" aria-hidden="true">
+                    <?php foreach ($cards as $card): ?>
+                        <span class="kkb-design-picker__card" data-card="<?= $escaper->escapeHtmlAttr($card) ?>">
+                            <?php if (Designs::hasMedia($card)): ?>
+                                <span class="kkb-design-picker__media"></span>
+                            <?php endif; ?>
+                            <?php if ($card === 'dated'): ?>
+                                <span class="kkb-design-picker__date"></span>
+                            <?php endif; ?>
+                            <span class="kkb-design-picker__lines"></span>
+                        </span>
+                    <?php endforeach; ?>
+                </span>
+                <span class="kkb-design-picker__label"><?= $escaper->escapeHtml($design['label']) ?></span>
+            </button>
+        <?php endforeach; ?>
+    </div>
+</details>

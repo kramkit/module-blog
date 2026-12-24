@@ -1,0 +1,41 @@
+<?xml version="1.0"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:module:Magento_PageBuilder:etc/content_type.xsd">
+    <type name="kramkit-articles" label="KramKit Blog" translate="label" sortOrder="45"
+          menu_section="add_content" icon="icon-pagebuilder-text"
+          component="Magento_PageBuilder/js/content-type"
+          preview_component="Magento_PageBuilder/js/content-type/preview"
+          form="pagebuilder_kramkit_articles_form">
+        <parents default_policy="deny">
+            <parent name="row" policy="allow"/>
+            <parent name="column" policy="allow"/>
+            <parent name="tab-item" policy="allow"/>
+        </parents>
+        <children default_policy="deny"/>
+        <appearances>
+            <appearance name="default" default="true"
+                        preview_template="KramKit_Blog/content-type/articles/preview"
+                        master_template="KramKit_Blog/content-type/articles/master"
+                        reader="Magento_PageBuilder/js/master-format/read/configurable">
+                <elements>
+                    <element name="main">
+                        <attribute name="name" source="data-content-type"/>
+                        <attribute name="appearance" source="data-appearance"/>
+                        <attribute name="selection" source="data-selection"/>
+                        <attribute name="article_id" source="data-article-id"/>
+                        <attribute name="article_ids" source="data-article-ids"/>
+                        <attribute name="term_id" source="data-term"/>
+                        <attribute name="limit" source="data-limit"/>
+                        <style name="display" source="display" converter="Magento_PageBuilder/js/converter/style/display" preview_converter="Magento_PageBuilder/js/converter/style/preview/display"/>
+                        <style name="margins" storage_key="margins_and_padding" reader="Magento_PageBuilder/js/property/margins" converter="Magento_PageBuilder/js/converter/style/margins"/>
+                        <style name="padding" storage_key="margins_and_padding" reader="Magento_PageBuilder/js/property/paddings" converter="Magento_PageBuilder/js/converter/style/paddings"/>
+                        <html name="html"/>
+                        <css name="css_classes"/>
+                    </element>
+                </elements>
+                <converters>
+                    <converter name="article_selection" component="KramKit_Blog/js/pagebuilder/selection"/>
+                </converters>
+            </appearance>
+        </appearances>
+    </type>
+</config>

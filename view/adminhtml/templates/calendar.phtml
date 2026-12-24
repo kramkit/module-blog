@@ -1,0 +1,70 @@
+<?php
+/** @var \KramKit\Blog\Block\Adminhtml\Studio $block */
+$month = $block->calendarMonth();
+$startDay = (int) $month->format('N');
+$days = (int) $month->format('t');
+$calendar = $block->calendarArticles($month);
+$schedule = [];
+foreach ($calendar['items'] as $post) {
+    $schedule[(int) substr((string) $post['publish_at'], 8, 2)][] = $post;
+}
+$dayNames = [__('Mon'), __('Tue'), __('Wed'), __('Thu'), __('Fri'), __('Sat'), __('Sun')];
+$states = $block->statuses();
+$sorts = ['scheduled' => 'schedule', 'expiring' => 'expiry', 'due' => 'review'];
+?>
+<div class="kkb-heading">
+    <div><h1><?= $block->escapeHtml(__('Editorial calendar')) ?></h1>
+        <p><?= $block->escapeHtml(__('Track publication dates, expiration windows and articles due for review. Times are UTC.')) ?></p></div>
+    <a class="kkb-button kkb-primary" href="<?= $block->escapeUrl($block->url('post/edit')) ?>"><?= $block->escapeHtml(__('New article')) ?></a>
+</div>
+<section class="kkb-card kkb-calendar-panel" aria-labelledby="kkb-calendar-title">
+    <div class="kkb-section-heading">
+        <h2 id="kkb-calendar-title"><?= $block->escapeHtml(__($month->format('F') . ' %1', $month->format('Y'))) ?></h2>
+        <nav class="kkb-inline" aria-label="<?= $block->escapeHtmlAttr(__('Calendar months')) ?>">
+            <a href="<?= $block->escapeUrl($block->url('studio/calendar', ['month' => $month->modify('-1 month')->format('Y-m')])) ?>"><?= $block->escapeHtml(__('Previous month')) ?></a>
+            <a href="<?= $block->escapeUrl($block->url('studio/calendar')) ?>"><?= $block->escapeHtml(__('This month')) ?></a>
+            <a href="<?= $block->escapeUrl($block->url('studio/calendar', ['month' => $month->modify('+1 month')->format('Y-m')])) ?>"><?= $block->escapeHtml(__('Next month')) ?></a>
+        </nav>
+    </div>
+    <div class="kkb-calendar" role="group" aria-labelledby="kkb-calendar-title">
+        <?php foreach ($dayNames as $label): ?><div class="kkb-weekday"><?= $block->escapeHtml($label) ?></div><?php endforeach; ?>
+        <?php for ($index = 1; $index < $startDay; $index++): ?><div aria-hidden="true" class="kkb-day kkb-day-empty"></div><?php endfor; ?>
+        <?php for ($day = 1; $day <= $days; $day++): ?>
+            <?php $date = $month->format('Y-m-') . str_pad((string) $day, 2, '0', STR_PAD_LEFT); ?>
+            <div class="kkb-day" <?= $date === gmdate('Y-m-d') ? 'aria-current="date"' : '' ?>>
+                <time datetime="<?= $block->escapeHtmlAttr($date) ?>"><?= $day ?></time>
+                <?php foreach ($schedule[$day] ?? [] as $post): ?>
+                    <?php $state = $block->workflow($post); ?>
+                    <a title="<?= $block->escapeHtmlAttr($states[$state] ?? $state) ?>" href="<?= $block->escapeUrl($block->url('post/edit', ['id' => $post['id']])) ?>">
+                        <small><?= $block->escapeHtml(substr((string) $post['publish_at'], 11, 5)) ?></small>
+                        <?= $block->escapeHtml($post['title']) ?>
+                    </a>
+                <?php endforeach; ?>
+            </div>
+        <?php endfor; ?>
+    </div>
+    <?php if ($calendar['total'] > count($calendar['items'])): ?>
+        <p class="kkb-callout"><?= $block->escapeHtml(__('Showing %1 of %2 publications this month.', count($calendar['items']), $calendar['total'])) ?></p>
+    <?php endif; ?>
+</section>
+<div class="kkb-calendar-queues">
+    <?php foreach (['scheduled' => [__('Upcoming publications'), 'publish_at'], 'expiring' => [__('Upcoming expirations'), 'expire_at'], 'due' => [__('Review due'), 'review_at']] as $bucket => [$title, $dateField]): ?>
+        <?php $queue = $block->calendar($bucket); ?>
+        <section class="kkb-card kkb-panel">
+            <div class="kkb-section-heading">
+                <h2><?= $block->escapeHtml($title) ?></h2>
+                <a href="<?= $block->escapeUrl($block->url('studio/index', ['_query' => ['status' => $bucket, 'sort' => $sorts[$bucket]]])) ?>"><?= $block->escapeHtml(__('View all (%1)', $queue['total'])) ?></a>
+            </div>
+            <?php if (!$queue['items']): ?>
+                <p class="kkb-muted"><?= $block->escapeHtml(__('No articles in this queue.')) ?></p>
+            <?php else: ?>
+                <ul class="kkb-timed-list">
+                    <?php foreach ($queue['items'] as $post): ?>
+                        <li><a href="<?= $block->escapeUrl($block->url('post/edit', ['id' => $post['id']])) ?>"><?= $block->escapeHtml($post['title']) ?></a>
+                            <time><?= $block->escapeHtml($block->displayDate($post[$dateField])) ?></time></li>
+                    <?php endforeach; ?>
+                </ul>
+            <?php endif; ?>
+        </section>
+    <?php endforeach; ?>
+</div>

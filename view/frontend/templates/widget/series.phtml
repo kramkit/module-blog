@@ -1,0 +1,21 @@
+<?php
+/** @var \KramKit\Blog\Block\Widget\Fragment $block */
+$data = $block->dataSet();
+$links = $block->links();
+$term = $data['term'];
+$description = $block->snippet($term['description'], 240);
+?>
+<section class="kkb kkb-strip kkb-widget kkb-widget--series" aria-label="<?= $block->escapeHtmlAttr($data['title']) ?>">
+    <h2><?= $block->escapeHtml($data['title']) ?></h2>
+    <h3><a href="<?= $block->escapeUrl($links->term($term)) ?>"><?= $block->escapeHtml($term['name']) ?></a></h3>
+    <?php if ($description !== ''): ?>
+        <p><?= $block->escapeHtml($description) ?></p>
+    <?php endif; ?>
+    <ol class="kkb-widget-series">
+        <?php foreach ($data['items'] as $article): ?>
+            <li>
+                <a href="<?= $block->escapeUrl($links->post($article)) ?>"><?= $block->escapeHtml($article['title']) ?></a>
+            </li>
+        <?php endforeach; ?>
+    </ol>
+</section>

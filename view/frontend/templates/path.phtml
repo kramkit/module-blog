@@ -1,0 +1,56 @@
+<?php
+/** @var \KramKit\Blog\Block\View $block */
+$path = $block->dataSet();
+$links = $block->links();
+?>
+<section class="kkb kkb-strip kkb-path" aria-label="<?= $block->escapeHtmlAttr($path['title']) ?>"
+         data-kk-path="<?= (int) $path['store'] ?>"
+         data-remaining="<?= $block->escapeHtmlAttr(__('%1 of %2 read · %3 min left')) ?>"
+         data-complete="<?= $block->escapeHtmlAttr(__('All articles read')) ?>">
+    <div class="kkb-path-grid">
+        <header class="kkb-path-cover">
+            <div class="kkb-path-time">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                    <circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/>
+                </svg>
+                <?= $block->escapeHtml(__('%1 min in total', (int) $path['total_minutes'])) ?>
+            </div>
+            <h2><?= $block->escapeHtml($path['title']) ?></h2>
+            <svg class="kkb-path-map" viewBox="0 0 360 94" fill="none" aria-hidden="true">
+                <path d="M-4 78C63 78 24 19 98 19s48 54 116 54c76 0 43-59 151-59"
+                      stroke="currentColor" stroke-width="2" stroke-dasharray="3 5"/>
+                <g fill="currentColor">
+                    <circle cx="98" cy="19" r="5"/><circle cx="214" cy="73" r="5"/><circle cx="300" cy="28" r="5"/>
+                </g>
+                <circle cx="98" cy="19" r="13" stroke="currentColor"/>
+            </svg>
+            <div class="kkb-path-progress">
+                <progress value="0" max="<?= (int) $path['total_count'] ?>"
+                          aria-label="<?= $block->escapeHtmlAttr(__('Articles read')) ?>"></progress>
+                <span role="status" aria-atomic="true" data-path-status></span>
+                <span data-path-notice role="status" aria-atomic="true"
+                      data-tab="<?= $block->escapeHtmlAttr(__('Progress is saved only in this tab.')) ?>"
+                      data-page="<?= $block->escapeHtmlAttr(__('Your browser cannot save progress. Marks will be lost on reload.')) ?>"></span>
+            </div>
+        </header>
+        <ol class="kkb-steps" role="list">
+            <?php foreach ($path['steps'] as $step): ?>
+                <?php $article = $step['article']; ?>
+                <li class="kkb-step">
+                    <span class="kkb-step-number" aria-hidden="true"><?= sprintf('%02d', $step['position']) ?></span>
+                    <div class="kkb-step-info">
+                        <h3><a href="<?= $block->escapeUrl($links->post($article)) ?>"><?= $block->escapeHtml($article['title']) ?></a></h3>
+                        <span><?= $block->escapeHtml(__('%1 min read', (int) $step['reading_minutes'])) ?></span>
+                    </div>
+                    <label class="kkb-step-toggle">
+                        <input type="checkbox" autocomplete="off"
+                               data-minutes="<?= (int) $step['reading_minutes'] ?>"
+                               data-step="<?= (int) $article['id'] ?>-<?= (int) $article['version'] ?>"
+                               aria-label="<?= $block->escapeHtmlAttr(__('Mark %1 as read', $article['title'])) ?>">
+                        <span><?= $block->escapeHtml(__('Read')) ?></span>
+                    </label>
+                </li>
+            <?php endforeach; ?>
+        </ol>
+    </div>
+</section>

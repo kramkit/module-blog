@@ -1,0 +1,23 @@
+<?php
+declare(strict_types=1);
+
+namespace KramKit\Blog\Controller\Adminhtml\Comment;
+
+use KramKit\Blog\Controller\Adminhtml\WriteAction;
+use Magento\Framework\Controller\Result\Redirect;
+
+class Edit extends WriteAction
+{
+    public const ADMIN_RESOURCE = 'KramKit_Blog::moderate';
+
+    public function execute(): Redirect
+    {
+        try {
+            $this->studio->editComment($this->id(), $this->requestString('name'), $this->requestString('body'));
+            $this->messageManager->addSuccessMessage(__('The comment was saved.'));
+        } catch (\Exception $error) {
+            $this->failure($error);
+        }
+        return $this->redirect('comment/index', ['_query' => ['filter' => $this->requestString('filter')]]);
+    }
+}

@@ -1,0 +1,289 @@
+<?xml version="1.0"?>
+<widgets xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:module:Magento_Widget:etc/widget.xsd">
+    <widget id="kramkit_blog_reading" class="KramKit\Blog\Block\Placement">
+        <label translate="true">KramKit Blog — Article selection</label>
+        <description translate="true">Show a selection of published articles for the current reader.</description>
+        <parameters>
+            <parameter name="title" xsi:type="text" visible="true">
+                <label translate="true">Heading</label>
+            </parameter>
+            <parameter name="selection" xsi:type="select" visible="true">
+                <label translate="true">Select articles</label>
+                <options>
+                    <option name="latest" value="latest" selected="true"><label translate="true">Latest</label></option>
+                    <option name="popular" value="popular"><label translate="true">Popular</label></option>
+                    <option name="featured" value="featured"><label translate="true">Featured only</label></option>
+                    <option name="path" value="path"><label translate="true">Reading path</label></option>
+                </options>
+            </parameter>
+            <parameter name="article_ids" xsi:type="text" visible="true" required="true">
+                <label translate="true">Article IDs in reading order</label>
+                <description translate="true">Enter 1–12 distinct positive article IDs separated by commas. Find IDs next to each article’s URL key in KramKit Blog → Articles. The topic and article count fields are ignored for reading paths.</description>
+                <depends>
+                    <parameter name="selection" value="path"/>
+                </depends>
+            </parameter>
+            <parameter name="term_id" xsi:type="text" visible="true">
+                <label translate="true">Limit to category, author, tag or series ID</label>
+            </parameter>
+            <parameter name="limit" xsi:type="text" visible="true">
+                <label translate="true">Number of articles (1–12)</label>
+                <value>3</value>
+            </parameter>
+        </parameters>
+    </widget>
+    <widget id="kramkit_blog_hero" class="KramKit\Blog\Block\Widget\Hero">
+        <label translate="true">KramKit Blog — Editorial hero</label>
+        <description translate="true">Lead with one article, its cover and a short introduction.</description>
+        <parameters>
+            <parameter name="title" xsi:type="text" visible="true">
+                <label translate="true">Heading</label>
+            </parameter>
+            <parameter name="selection" xsi:type="select" visible="true">
+                <label translate="true">Select articles</label>
+                <options>
+                    <option name="featured" value="featured" selected="true"><label translate="true">Most recent featured article</label></option>
+                    <option name="latest" value="latest"><label translate="true">Most recent article</label></option>
+                </options>
+            </parameter>
+            <parameter name="term_id" xsi:type="text" visible="true">
+                <label translate="true">Limit to category, author, tag or series ID</label>
+                <description translate="true">Open the term under KramKit Blog → Taxonomy and use the number after /id/ in the edit URL. A category includes its subcategories.</description>
+            </parameter>
+            <parameter name="article_id" xsi:type="text" visible="true">
+                <label translate="true">Pin an article ID</label>
+                <description translate="true">Optional. Takes priority over the automatic selection. Find the ID in KramKit Blog → Articles.</description>
+            </parameter>
+            <parameter name="template" xsi:type="select" visible="false">
+                <label translate="true">Template</label>
+                <options>
+                    <option name="default" value="KramKit_Blog::widget/placement.phtml" selected="true"><label translate="true">Storefront widget</label></option>
+                </options>
+            </parameter>
+        </parameters>
+    </widget>
+    <widget id="kramkit_blog_headlines" class="KramKit\Blog\Block\Widget\Headlines">
+        <label translate="true">KramKit Blog — Compact headlines</label>
+        <description translate="true">Show a compact list of dated headlines in a content column or sidebar.</description>
+        <parameters>
+            <parameter name="title" xsi:type="text" visible="true">
+                <label translate="true">Heading</label>
+            </parameter>
+            <parameter name="selection" xsi:type="select" visible="true">
+                <label translate="true">Select articles</label>
+                <options>
+                    <option name="latest" value="latest" selected="true"><label translate="true">Latest</label></option>
+                    <option name="popular" value="popular"><label translate="true">Popular</label></option>
+                </options>
+            </parameter>
+            <parameter name="term_id" xsi:type="text" visible="true">
+                <label translate="true">Limit to category, author, tag or series ID</label>
+                <description translate="true">Open the term under KramKit Blog → Taxonomy and use the number after /id/ in the edit URL. A category includes its subcategories.</description>
+            </parameter>
+            <parameter name="limit" xsi:type="text" visible="true">
+                <label translate="true">Number of headlines (1–12)</label>
+                <value>5</value>
+            </parameter>
+            <parameter name="template" xsi:type="select" visible="false">
+                <label translate="true">Template</label>
+                <options>
+                    <option name="default" value="KramKit_Blog::widget/placement.phtml" selected="true"><label translate="true">Storefront widget</label></option>
+                </options>
+            </parameter>
+        </parameters>
+    </widget>
+    <widget id="kramkit_blog_series" class="KramKit\Blog\Block\Widget\Series">
+        <label translate="true">KramKit Blog — Ordered series</label>
+        <description translate="true">Guide readers through a series in article part order.</description>
+        <parameters>
+            <parameter name="title" xsi:type="text" visible="true">
+                <label translate="true">Heading</label>
+            </parameter>
+            <parameter name="term_id" xsi:type="text" visible="true" required="true">
+                <label translate="true">Series ID</label>
+                <description translate="true">Open the series under KramKit Blog → Taxonomy → Series and use the number after /id/ in the edit URL.</description>
+            </parameter>
+            <parameter name="limit" xsi:type="text" visible="true">
+                <label translate="true">Number of articles (1–12)</label>
+                <value>8</value>
+            </parameter>
+            <parameter name="template" xsi:type="select" visible="false">
+                <label translate="true">Template</label>
+                <options>
+                    <option name="default" value="KramKit_Blog::widget/placement.phtml" selected="true"><label translate="true">Storefront widget</label></option>
+                </options>
+            </parameter>
+        </parameters>
+    </widget>
+    <widget id="kramkit_blog_curated" class="KramKit\Blog\Block\Widget\Curated">
+        <label translate="true">KramKit Blog — Hand-picked cards</label>
+        <description translate="true">Assemble cards in the same order as the article IDs you enter.</description>
+        <parameters>
+            <parameter name="title" xsi:type="text" visible="true">
+                <label translate="true">Heading</label>
+            </parameter>
+            <parameter name="article_ids" xsi:type="text" visible="true" required="true">
+                <label translate="true">Article IDs in display order</label>
+                <description translate="true">Enter 1–12 distinct positive IDs separated by commas. Find the IDs in KramKit Blog → Articles.</description>
+            </parameter>
+            <parameter name="template" xsi:type="select" visible="false">
+                <label translate="true">Template</label>
+                <options>
+                    <option name="default" value="KramKit_Blog::widget/placement.phtml" selected="true"><label translate="true">Storefront widget</label></option>
+                </options>
+            </parameter>
+        </parameters>
+    </widget>
+    <widget id="kramkit_blog_author" class="KramKit\Blog\Block\Widget\Author">
+        <label translate="true">KramKit Blog — Author spotlight</label>
+        <description translate="true">Introduce an author with an optional portrait and bio, then list their latest articles.</description>
+        <parameters>
+            <parameter name="title" xsi:type="text" visible="true">
+                <label translate="true">Heading</label>
+            </parameter>
+            <parameter name="term_id" xsi:type="text" visible="true" required="true">
+                <label translate="true">Author ID</label>
+                <description translate="true">Open the author under KramKit Blog → Taxonomy → Authors and use the number after /id/ in the edit URL.</description>
+            </parameter>
+            <parameter name="limit" xsi:type="text" visible="true">
+                <label translate="true">Number of articles (1–12)</label>
+                <value>3</value>
+            </parameter>
+            <parameter name="template" xsi:type="select" visible="false">
+                <label translate="true">Template</label>
+                <options>
+                    <option name="default" value="KramKit_Blog::widget/placement.phtml" selected="true"><label translate="true">Storefront widget</label></option>
+                </options>
+            </parameter>
+        </parameters>
+    </widget>
+    <widget id="kramkit_blog_categories" class="KramKit\Blog\Block\Widget\Categories">
+        <label translate="true">KramKit Blog — Category navigation</label>
+        <description translate="true">Give readers a nested menu of categories that have visible articles.</description>
+        <parameters>
+            <parameter name="title" xsi:type="text" visible="true">
+                <label translate="true">Heading</label>
+            </parameter>
+            <parameter name="limit" xsi:type="text" visible="true">
+                <label translate="true">Number of category links (1–24)</label>
+                <value>12</value>
+            </parameter>
+            <parameter name="template" xsi:type="select" visible="false">
+                <label translate="true">Template</label>
+                <options>
+                    <option name="default" value="KramKit_Blog::widget/placement.phtml" selected="true"><label translate="true">Storefront widget</label></option>
+                </options>
+            </parameter>
+        </parameters>
+    </widget>
+    <widget id="kramkit_blog_topics" class="KramKit\Blog\Block\Widget\Topics">
+        <label translate="true">KramKit Blog — Topic cloud</label>
+        <description translate="true">Show tags ranked by the number of articles the current reader can see.</description>
+        <parameters>
+            <parameter name="title" xsi:type="text" visible="true">
+                <label translate="true">Heading</label>
+            </parameter>
+            <parameter name="limit" xsi:type="text" visible="true">
+                <label translate="true">Number of topics (1–24)</label>
+                <value>12</value>
+            </parameter>
+            <parameter name="template" xsi:type="select" visible="false">
+                <label translate="true">Template</label>
+                <options>
+                    <option name="default" value="KramKit_Blog::widget/placement.phtml" selected="true"><label translate="true">Storefront widget</label></option>
+                </options>
+            </parameter>
+        </parameters>
+    </widget>
+    <widget id="kramkit_blog_archive" class="KramKit\Blog\Block\Widget\Archive">
+        <label translate="true">KramKit Blog — Monthly archive</label>
+        <description translate="true">Show recent publication months with article counts.</description>
+        <parameters>
+            <parameter name="title" xsi:type="text" visible="true">
+                <label translate="true">Heading</label>
+            </parameter>
+            <parameter name="limit" xsi:type="text" visible="true">
+                <label translate="true">Number of months (1–24)</label>
+                <value>6</value>
+            </parameter>
+            <parameter name="template" xsi:type="select" visible="false">
+                <label translate="true">Template</label>
+                <options>
+                    <option name="default" value="KramKit_Blog::widget/placement.phtml" selected="true"><label translate="true">Storefront widget</label></option>
+                </options>
+            </parameter>
+        </parameters>
+    </widget>
+    <widget id="kramkit_blog_search" class="KramKit\Blog\Block\Widget\Search">
+        <label translate="true">KramKit Blog — Blog search</label>
+        <description translate="true">Let readers search the blog from a CMS page or sidebar.</description>
+        <parameters>
+            <parameter name="title" xsi:type="text" visible="true">
+                <label translate="true">Heading</label>
+            </parameter>
+            <parameter name="template" xsi:type="select" visible="false">
+                <label translate="true">Template</label>
+                <options>
+                    <option name="default" value="KramKit_Blog::widget/placement.phtml" selected="true"><label translate="true">Storefront widget</label></option>
+                </options>
+            </parameter>
+        </parameters>
+    </widget>
+    <widget id="kramkit_blog_feed" class="KramKit\Blog\Block\Widget\Feed">
+        <label translate="true">KramKit Blog — RSS link</label>
+        <description translate="true">Link to the current store’s RSS feed. Requires RSS to be enabled.</description>
+        <parameters>
+            <parameter name="title" xsi:type="text" visible="true">
+                <label translate="true">Heading</label>
+            </parameter>
+            <parameter name="template" xsi:type="select" visible="false">
+                <label translate="true">Template</label>
+                <options>
+                    <option name="default" value="KramKit_Blog::widget/placement.phtml" selected="true"><label translate="true">Storefront widget</label></option>
+                </options>
+            </parameter>
+        </parameters>
+    </widget>
+    <widget id="kramkit_blog_discussion" class="KramKit\Blog\Block\Widget\Discussion">
+        <label translate="true">KramKit Blog — Recent discussion</label>
+        <description translate="true">Show recent approved comments that started a discussion. Requires comments to be enabled.</description>
+        <parameters>
+            <parameter name="title" xsi:type="text" visible="true">
+                <label translate="true">Heading</label>
+            </parameter>
+            <parameter name="limit" xsi:type="text" visible="true">
+                <label translate="true">Number of comments (1–12)</label>
+                <value>4</value>
+            </parameter>
+            <parameter name="template" xsi:type="select" visible="false">
+                <label translate="true">Template</label>
+                <options>
+                    <option name="default" value="KramKit_Blog::widget/placement.phtml" selected="true"><label translate="true">Storefront widget</label></option>
+                </options>
+            </parameter>
+        </parameters>
+    </widget>
+    <widget id="kramkit_blog_shop" class="KramKit\Blog\Block\Widget\Shop">
+        <label translate="true">KramKit Blog — Shop the guide</label>
+        <description translate="true">Place a guide’s linked catalog products on a landing page. Requires blog products to be enabled.</description>
+        <parameters>
+            <parameter name="title" xsi:type="text" visible="true">
+                <label translate="true">Heading</label>
+            </parameter>
+            <parameter name="article_id" xsi:type="text" visible="true" required="true">
+                <label translate="true">Guide article ID</label>
+                <description translate="true">Find the ID in KramKit Blog → Articles. The guide must have manual or automatic product matches.</description>
+            </parameter>
+            <parameter name="limit" xsi:type="text" visible="true">
+                <label translate="true">Number of products (1–12)</label>
+                <value>4</value>
+            </parameter>
+            <parameter name="template" xsi:type="select" visible="false">
+                <label translate="true">Template</label>
+                <options>
+                    <option name="default" value="KramKit_Blog::widget/placement.phtml" selected="true"><label translate="true">Storefront widget</label></option>
+                </options>
+            </parameter>
+        </parameters>
+    </widget>
+</widgets>

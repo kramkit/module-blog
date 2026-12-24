@@ -1,0 +1,38 @@
+{
+    "acl": "KramKit_Blog::config",
+    "cache_types": [
+        "block_html",
+        "full_page"
+    ],
+    "fields": {
+        "linked_products": {
+            "path": "kramkit_blog/reading/products",
+            "title": "Show linked products in articles",
+            "scopes": ["default", "websites", "stores"],
+            "value": true,
+            "reason": "Let readers reach products chosen by an editor directly from the article. Only eligible products can appear."
+        },
+        "related_reading": {
+            "path": "kramkit_blog/reading/product_posts",
+            "title": "Show related reading on product pages",
+            "scopes": ["default", "websites", "stores"],
+            "value": true,
+            "reason": "Give shoppers access to related guides while they compare products. This adds content to the product page."
+        },
+        "catalog_search": {
+            "path": "kramkit_blog/reading/search",
+            "title": "Show articles on catalog search pages",
+            "scopes": ["default", "websites", "stores"],
+            "value": true,
+            "reason": "Include guides in smaller catalogs. For a larger catalog, keep the results focused on products and leave article discovery to related reading.",
+            "large_value": false
+        },
+        "recommendations": {
+            "path": "kramkit_blog/reading/recommend",
+            "title": "Suggest related articles",
+            "scopes": ["default", "websites", "stores"],
+            "value": true,
+            "reason": "Use shared topics to fill gaps after manually selected articles. Review topic assignments if the suggestions are too broad."
+        }
+    }
+}

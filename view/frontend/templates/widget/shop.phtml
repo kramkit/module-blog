@@ -1,0 +1,26 @@
+<?php
+/** @var \KramKit\Blog\Block\Widget\Fragment $block */
+$data = $block->dataSet();
+?>
+<section class="kkb kkb-strip kkb-widget kkb-widget--shop" aria-label="<?= $block->escapeHtmlAttr($data['title']) ?>">
+    <h2><?= $block->escapeHtml($data['title']) ?></h2>
+    <p>
+        <a href="<?= $block->escapeUrl($block->links()->post($data['post'])) ?>">
+            <?= $block->escapeHtml(__('Read %1', $data['post']['title'])) ?>
+        </a>
+    </p>
+    <ul role="list" class="kkb-widget-grid">
+        <?php foreach ($data['items'] as $product): ?>
+            <li>
+                <article class="kkb-widget-card">
+                    <img class="kkb-widget-product-image" src="<?= $block->escapeUrl($product['image']) ?>"
+                         alt="" loading="lazy" decoding="async">
+                    <div class="kkb-widget-card-copy">
+                        <h3><a href="<?= $block->escapeUrl($product['url']) ?>"><?= $block->escapeHtml($product['name']) ?></a></h3>
+                        <p class="kkb-widget-price"><?= $block->escapeHtml($product['price']) ?></p>
+                    </div>
+                </article>
+            </li>
+        <?php endforeach; ?>
+    </ul>
+</section>

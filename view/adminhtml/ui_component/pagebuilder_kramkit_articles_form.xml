@@ -1,0 +1,74 @@
+<?xml version="1.0"?>
+<form xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:module:Magento_Ui:etc/ui_configuration.xsd" extends="pagebuilder_base_form">
+    <argument name="data" xsi:type="array">
+        <item name="js_config" xsi:type="array">
+            <item name="provider" xsi:type="string">pagebuilder_kramkit_articles_form.pagebuilder_kramkit_articles_form_data_source</item>
+        </item>
+        <item name="label" translate="true" xsi:type="string">KramKit Blog</item>
+    </argument>
+    <settings>
+        <deps><dep>pagebuilder_kramkit_articles_form.pagebuilder_kramkit_articles_form_data_source</dep></deps>
+        <namespace>pagebuilder_kramkit_articles_form</namespace>
+    </settings>
+    <dataSource name="pagebuilder_kramkit_articles_form_data_source">
+        <argument name="data" xsi:type="array">
+            <item name="js_config" xsi:type="array">
+                <item name="component" xsi:type="string">Magento_PageBuilder/js/form/provider</item>
+            </item>
+        </argument>
+        <dataProvider name="pagebuilder_kramkit_articles_form_data_source" class="Magento\PageBuilder\Model\ContentType\DataProvider">
+            <settings><requestFieldName/><primaryFieldName/></settings>
+        </dataProvider>
+    </dataSource>
+    <fieldset name="article_options" sortOrder="10">
+        <settings><label translate="true">Article selection</label></settings>
+        <field name="appearance" formElement="hidden">
+            <argument name="data" xsi:type="array"><item name="config" xsi:type="array"><item name="default" xsi:type="string">default</item></item></argument>
+        </field>
+        <field name="selection" formElement="select" sortOrder="10">
+            <argument name="data" xsi:type="array"><item name="config" xsi:type="array"><item name="default" xsi:type="string">latest</item></item></argument>
+            <settings><dataType>text</dataType><label translate="true">Display</label></settings>
+            <formElements>
+                <select>
+                    <settings>
+                        <options class="KramKit\Blog\Model\Source\Selection"/>
+                    </settings>
+                </select>
+            </formElements>
+        </field>
+        <field name="article_ids" formElement="input" component="KramKit_Blog/js/pagebuilder/selection-field" sortOrder="15">
+            <settings>
+                <dataType>text</dataType>
+                <label translate="true">Article IDs in reading order</label>
+                <visible>false</visible>
+                <notice translate="true">Enter 1–12 different IDs in order, for example 18,7,23. Find the IDs in KramKit Blog → Articles.</notice>
+                <validation>
+                    <rule name="required-entry" xsi:type="boolean">true</rule>
+                    <rule name="kramkit-reading-order" xsi:type="boolean">true</rule>
+                </validation>
+            </settings>
+        </field>
+        <field name="article_id" formElement="input" component="KramKit_Blog/js/pagebuilder/selection-field" sortOrder="17">
+            <settings>
+                <dataType>number</dataType><label translate="true">Article ID</label>
+                <visible>false</visible>
+                <notice translate="true">Choose one article for Shop the guide. For a hero, leave blank to show the newest featured article.</notice>
+                <validation><rule name="kramkit-article-id" xsi:type="boolean">true</rule></validation>
+            </settings>
+        </field>
+        <field name="limit" formElement="input" component="KramKit_Blog/js/pagebuilder/selection-field" sortOrder="20">
+            <argument name="data" xsi:type="array"><item name="config" xsi:type="array"><item name="default" xsi:type="string">3</item></item></argument>
+            <settings>
+                <dataType>number</dataType><label translate="true">Number of items (1–12)</label>
+                <validation><rule name="kramkit-item-limit" xsi:type="boolean">true</rule><rule name="required-entry" xsi:type="boolean">true</rule></validation>
+            </settings>
+        </field>
+        <field name="term_id" formElement="input" component="KramKit_Blog/js/pagebuilder/selection-field" sortOrder="30">
+            <settings>
+                <dataType>number</dataType><label translate="true">Category, author, tag or series ID</label>
+                <notice translate="true">Required for a series or author spotlight. For other selections leave blank or use zero to include all topics.</notice>
+                <validation><rule name="kramkit-term-id" xsi:type="boolean">true</rule></validation>
+            </settings>
+        </field>
+    </fieldset>
+</form>

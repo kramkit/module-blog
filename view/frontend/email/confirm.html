@@ -1,0 +1,7 @@
+<!--@subject {{trans "Confirm your subscription to %blog_name" blog_name=$blog_name}} @-->
+<!--@vars {"var blog_name":"Blog name","var confirm_url":"Confirmation URL"} @-->
+{{template config_path="design/email/header_template"}}
+<p>{{trans "You asked to receive new article emails from %blog_name." blog_name=$blog_name}}</p>
+<p><a href="{{var confirm_url|escape}}">{{trans "Confirm your subscription"}}</a></p>
+<p>{{trans "The confirmation link expires after 24 hours. If you did not sign up, you can ignore this message."}}</p>
+{{template config_path="design/email/footer_template"}}

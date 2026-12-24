@@ -1,0 +1,51 @@
+<?xml version="1.0"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:module:Magento_Store:etc/config.xsd">
+    <default>
+        <kramkit_blog>
+            <general>
+                <enabled>0</enabled>
+                <route>blog</route>
+                <title>Blog</title>
+                <intro></intro>
+                <meta_title></meta_title>
+                <meta_description></meta_description>
+                <menu>1</menu>
+                <layout>journal</layout>
+                <per_page>9</per_page>
+            </general>
+            <reading>
+                <comments>1</comments>
+                <engagement>1</engagement>
+                <share>1</share>
+                <feed>1</feed>
+                <sitemap>1</sitemap>
+                <products>1</products>
+                <auto_products>0</auto_products>
+                <auto_product_limit>4</auto_product_limit>
+                <product_posts>1</product_posts>
+                <search>1</search>
+                <recommend>1</recommend>
+                <fast_fragments>0</fast_fragments>
+            </reading>
+            <assistant>
+                <enabled>0</enabled>
+                <cover_enabled>0</cover_enabled>
+            </assistant>
+
+            <seo>
+                <title>{title} · {blog}</title>
+                <description>{summary}</description>
+                <alternates>1</alternates>
+                <terms>1</terms>
+            </seo>
+            <attribution><enabled>0</enabled><hours>24</hours></attribution>
+            <subscriptions>
+                <enabled>0</enabled>
+                <sender>general</sender>
+                <batch_size>10</batch_size>
+                <confirm_template>kramkit_blog_subscriptions_confirm_template</confirm_template>
+                <article_template>kramkit_blog_subscriptions_article_template</article_template>
+            </subscriptions>
+        </kramkit_blog>
+    </default>
+</config>

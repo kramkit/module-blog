@@ -1,0 +1,25 @@
+<?php
+/** @var \KramKit\Blog\Block\Adminhtml\ProductSuggestions $block */
+$stores = $block->storeOptions();
+if (!$stores) {
+    return;
+}
+$id = (int)$block->getRequest()->getParam('id');
+?>
+<div class="kkb-product-suggestions" data-url="<?= $block->escapeUrl($block->getUrl('kkblog/post/suggestProducts', $id ? ['id' => $id] : [])) ?>"
+     data-mage-init='{"KramKit_Blog/js/product-suggestions":{}}' hidden>
+    <div class="kkb-product-suggestions-controls">
+        <label for="kkb-suggestion-store"><?= $block->escapeHtml(__('Preview store view')) ?></label>
+        <select id="kkb-suggestion-store" data-match-store>
+            <?php foreach ($stores as $storeId => $label): ?>
+                <?php if ($storeId): ?>
+                    <option value="<?= (int)$storeId ?>"><?= $block->escapeHtml($label) ?></option>
+                <?php endif; ?>
+            <?php endforeach; ?>
+        </select>
+        <button type="button" class="kkb-button" data-match-find><?= $block->escapeHtml(__('Suggest products from article')) ?></button>
+    </div>
+    <p data-match-status role="status" aria-live="polite"></p>
+    <ol data-match-items hidden aria-label="<?= $block->escapeHtmlAttr(__('Suggested products')) ?>"></ol>
+    <button type="button" class="kkb-button" data-match-apply hidden><?= $block->escapeHtml(__('Add all suggestions')) ?></button>
+</div>

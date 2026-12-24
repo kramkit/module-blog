@@ -1,0 +1,22 @@
+<?php
+/** @var \KramKit\Blog\Block\Widget\Fragment $block */
+$data = $block->dataSet();
+$links = $block->links();
+?>
+<nav class="kkb kkb-strip kkb-widget kkb-widget--archive" aria-label="<?= $block->escapeHtmlAttr($data['title']) ?>">
+    <h2><?= $block->escapeHtml($data['title']) ?></h2>
+    <ul role="list" class="kkb-widget-rows">
+        <?php foreach ($data['periods'] as $period => $count): ?>
+            <li class="kkb-widget-row">
+                <a href="<?= $block->escapeUrl($links->path('archive/' . $period)) ?>">
+                    <time datetime="<?= $block->escapeHtmlAttr($period) ?>">
+                        <?= $block->escapeHtml($block->archiveMonth($period)) ?>
+                    </time>
+                </a>
+                <span class="kkb-widget-meta">
+                    <?= $block->escapeHtml((int)$count === 1 ? __('1 article') : __('%1 articles', (int)$count)) ?>
+                </span>
+            </li>
+        <?php endforeach; ?>
+    </ul>
+</nav>

@@ -1,0 +1,9 @@
+<!--@subject {{trans "New from %blog_name: %article_title" blog_name=$blog_name article_title=$article_title}} @-->
+<!--@vars {"var blog_name":"Blog name","var article_title":"Article title","var article_excerpt":"Article summary","var article_url":"Article URL","var leave_url":"Unsubscribe URL"} @-->
+{{template config_path="design/email/header_template"}}
+<h1>{{var article_title|escape}}</h1>
+<p>{{var article_excerpt|escape}}</p>
+<p><a href="{{var article_url|escape}}">{{trans "Read the article"}}</a></p>
+<p>{{trans "You are receiving this message because you subscribed to new articles from %blog_name." blog_name=$blog_name}}</p>
+<p><a href="{{var leave_url|escape}}">{{trans "Unsubscribe from article emails"}}</a></p>
+{{template config_path="design/email/footer_template"}}

@@ -1,0 +1,181 @@
+<?php
+/** @var \KramKit\Blog\Block\Adminhtml\Studio $block */
+$views = [
+    'popular' => __('Most viewed'), 'likes' => __('Most liked'), 'comments' => __('Most discussed'),
+    'due' => __('Review due'), 'unlinked' => __('No products linked')
+];
+$view = isset($views[$block->param('view')]) ? $block->param('view') : 'popular';
+$report = $block->insights($view);
+$totals = $report['totals'];
+$page = $block->pageNumber();
+$pages = $block->pageCount($report['total']);
+$url = static fn(string $sort, int $p = 1): string => $block->url('studio/insights', ['_query' => ['view' => $sort, 'p' => $p]]);
+?>
+<div class="kkb-heading">
+    <div>
+        <h1><?= $block->escapeHtml(__('Reading and content health')) ?></h1>
+        <p><?= $block->escapeHtml(__('Live articles across all stores. View and like counts are lifetime session estimates.')) ?></p>
+    </div>
+    <a class="kkb-button" href="<?= $block->escapeUrl($block->url('studio/calendar')) ?>">
+        <?= $block->escapeHtml(__('Open calendar')) ?>
+    </a>
+</div>
+<div class="kkb-metrics">
+    <?php foreach ([
+        'posts' => __('Live articles'), 'views' => __('Views'), 'likes' => __('Likes'),
+        'due' => __('Review due'), 'linked' => __('With products'), 'unlinked' => __('Without products')
+    ] as $key => $label): ?>
+        <div class="kkb-metric">
+            <span><?= $block->escapeHtml($label) ?></span>
+            <strong><?= $key === 'unlinked' ? (int)$totals['posts'] - (int)$totals['linked'] : (int)$totals[$key] ?></strong>
+        </div>
+    <?php endforeach; ?>
+</div>
+<nav class="kkb-tabs" aria-label="<?= $block->escapeHtmlAttr(__('Report view')) ?>">
+    <?php foreach ($views as $key => $name): ?>
+        <a href="<?= $block->escapeUrl($url($key)) ?>" <?= $key === $view ? 'aria-current="page"' : '' ?>>
+            <?= $block->escapeHtml($name) ?>
+        </a>
+    <?php endforeach; ?>
+</nav>
+<div class="kkb-card kkb-table-scroll">
+    <table class="kkb-table">
+        <thead><tr>
+            <?php foreach ([__('Article'), __('Views'), __('Likes'), __('Approved comments'), __('SKUs'), __('Editorial checks')] as $label): ?>
+                <th scope="col"><?= $block->escapeHtml($label) ?></th>
+            <?php endforeach; ?>
+        </tr></thead>
+        <tbody>
+        <?php foreach ($report['items'] as $post): ?>
+            <tr>
+                <td>
+                    <a class="kkb-row-title" href="<?= $block->escapeUrl($block->url('post/edit', ['id' => $post['id']])) ?>">
+                        <?= $block->escapeHtml($post['title']) ?>
+                    </a>
+                    <span class="kkb-meta kkb-muted"><?= $block->escapeHtml(__('Updated %1 UTC', $block->displayDate($post['updated_at']))) ?></span>
+                </td>
+                <td><?= (int)$post['views'] ?></td>
+                <td><?= (int)$post['likes'] ?></td>
+                <td><?= (int)$post['amount'] ?></td>
+                <td><?= count($post['skus']) ?></td>
+                <td>
+                    <?php if (!$post['issues']): ?>
+                        <span class="kkb-state kkb-state-live"><?= $block->escapeHtml(__('No flags')) ?></span>
+                    <?php else: ?>
+                        <?php foreach ($post['issues'] as $issue): ?><div><?= $block->escapeHtml($issue) ?></div><?php endforeach; ?>
+                    <?php endif; ?>
+                </td>
+            </tr>
+        <?php endforeach; ?>
+        <?php if (!$report['items']): ?>
+            <tr><td colspan="6" class="kkb-empty"><?= $block->escapeHtml(__('No live articles match this view.')) ?></td></tr>
+        <?php endif; ?>
+        </tbody>
+    </table>
+</div>
+<?php if ($pages > 1): ?>
+    <nav class="kkb-inline" aria-label="<?= $block->escapeHtmlAttr(__('Report pages')) ?>">
+        <?php if ($page > 1): ?><a href="<?= $block->escapeUrl($url($view, $page - 1)) ?>"><?= $block->escapeHtml(__('Previous')) ?></a><?php endif; ?>
+        <span><?= $block->escapeHtml(__('Page %1 of %2', $page, $pages)) ?></span>
+        <?php if ($page < $pages): ?><a href="<?= $block->escapeUrl($url($view, $page + 1)) ?>"><?= $block->escapeHtml(__('Next')) ?></a><?php endif; ?>
+    </nav>
+<?php endif; ?>
+<?php if ($block->can('revenue')): ?>
+    <?php
+    $days = (int)$block->param('days', '30');
+    $days = in_array($days, [7, 30, 90, 365], true) ? $days : 30;
+    $attributed = $block->revenue($days);
+    $stores = $block->storeOptions();
+    ?>
+    <section class="kkb-card" id="article-sales">
+        <h2><?= $block->escapeHtml(__('Sales from article links')) ?></h2>
+        <p><?= $block->escapeHtml(__('Invoiced merchandise less discounts and refunds, excluding tax and shipping. Orders are grouped by order date in UTC. Visits use the click date.')) ?></p>
+        <nav class="kkb-tabs" aria-label="<?= $block->escapeHtmlAttr(__('Reporting period')) ?>">
+            <?php foreach ([7,30,90,365] as $span): ?>
+                <a href="<?= $block->escapeUrl($block->url('studio/insights', [
+                    '_query' => ['view' => $view, 'days' => $span], '_fragment' => 'article-sales'
+                ])) ?>" <?= $span === $days ? 'aria-current="page"' : '' ?>>
+                    <?= $block->escapeHtml(__('Last %1 days', $span)) ?>
+                </a>
+            <?php endforeach; ?>
+        </nav>
+        <?php if (!$attributed['visits'] && !$attributed['sales']): ?>
+            <p><?= $block->escapeHtml(__('No activity in this period. Check Article sales in the blog configuration to start measuring product links.')) ?></p>
+        <?php endif; ?>
+        <?php foreach (['sales' => __('Top 100 sales records by currency'), 'visits' => __('Top 50 articles by product visits')] as $kind => $caption): ?>
+            <?php if (!$attributed[$kind]) { continue; } ?>
+            <div class="kkb-table-scroll">
+                <table class="kkb-table">
+                    <caption><?= $block->escapeHtml($caption) ?></caption>
+                    <thead><tr>
+                        <th scope="col"><?= $block->escapeHtml(__('Article')) ?></th>
+                        <th scope="col"><?= $block->escapeHtml(__('Store view')) ?></th>
+                        <?php if ($kind === 'sales'): ?>
+                            <th scope="col"><?= $block->escapeHtml(__('Orders')) ?></th>
+                            <th scope="col"><?= $block->escapeHtml(__('Net revenue')) ?></th>
+                        <?php else: ?>
+                            <th scope="col"><?= $block->escapeHtml(__('Product visits')) ?></th>
+                        <?php endif; ?>
+                    </tr></thead>
+                    <tbody>
+                    <?php foreach ($attributed[$kind] as $row): ?>
+                        <tr>
+                            <td><a href="<?= $block->escapeUrl($block->url('post/edit', ['id' => $row['post_id']])) ?>"><?= $block->escapeHtml($row['title']) ?></a></td>
+                            <td><?= $block->escapeHtml($stores[$row['store_id']] ?? $row['store_id']) ?></td>
+                            <?php if ($kind === 'sales'): ?>
+                                <td><?= (int)$row['orders'] ?></td>
+                                <td><?= $block->escapeHtml($row['base_currency_code'] . ' ' . number_format((float)$row['net'], 2)) ?></td>
+                            <?php else: ?>
+                                <td><?= (int)$row['visits'] ?></td>
+                            <?php endif; ?>
+                        </tr>
+                    <?php endforeach; ?>
+                    </tbody>
+                </table>
+            </div>
+        <?php endforeach; ?>
+    </section>
+<?php endif; ?>
+<?php if ($block->can('config')): ?>
+    <?php $mail = $block->mailActivity(); $storeNames = $block->storeOptions(); ?>
+    <section class="kkb-card kkb-panel">
+        <h2><?= $block->escapeHtml(__('Email subscriptions')) ?></h2>
+        <?php if (!$mail['audience'] && !$mail['campaigns']): ?>
+            <p class="kkb-muted"><?= $block->escapeHtml(__('No signups or campaigns yet. Enable article email subscriptions in the blog configuration to collect confirmed signups.')) ?></p>
+        <?php endif; ?>
+        <div class="kkb-metrics">
+            <?php foreach ($mail['audience'] as $audience): ?>
+                <div class="kkb-metric">
+                    <span><?= $block->escapeHtml($storeNames[$audience['store_id']] ?? $audience['store_id']) ?></span>
+                    <strong><?= (int)$audience['confirmed'] ?></strong>
+                    <span><?= $block->escapeHtml(__('Confirmed subscribers · %1 waiting for confirmation', (int)$audience['pending'])) ?></span>
+                </div>
+            <?php endforeach; ?>
+        </div>
+        <?php if ($mail['campaigns']): ?>
+            <p><?= $block->escapeHtml(__('The latest 20 campaigns show handoffs to the email service. Acceptance does not guarantee inbox delivery.')) ?></p>
+            <div class="kkb-table-scroll">
+                <table class="kkb-table">
+                    <thead><tr>
+                        <?php foreach ([__('Article'), __('Store view'), __('Queued UTC'), __('State'), __('Accepted'), __('Failed or unconfirmed')] as $column): ?>
+                            <th scope="col"><?= $block->escapeHtml($column) ?></th>
+                        <?php endforeach; ?>
+                    </tr></thead>
+                    <tbody>
+                    <?php foreach ($mail['campaigns'] as $job): ?>
+                        <tr>
+                            <td><?= $block->escapeHtml($job['title']) ?></td>
+                            <td><?= $block->escapeHtml($storeNames[$job['store_id']] ?? $job['store_id']) ?></td>
+                            <td><?= $block->escapeHtml($job['opened_at']) ?></td>
+                            <td><?= $block->escapeHtml($job['closed_at'] ? __('Closed') : ($job['retry_at']
+                                ? __('Retry at %1 UTC', $job['retry_at']) : __('In progress'))) ?></td>
+                            <td><?= (int)$job['accepted'] ?></td>
+                            <td><?= (int)$job['failed'] ?></td>
+                        </tr>
+                    <?php endforeach; ?>
+                    </tbody>
+                </table>
+            </div>
+        <?php endif; ?>
+    </section>
+<?php endif; ?>

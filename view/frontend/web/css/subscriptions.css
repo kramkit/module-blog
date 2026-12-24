@@ -1,0 +1,62 @@
+.kkb .kkb-subscriptions {
+    display: grid;
+    gap: clamp(16px, 3cqi, 32px);
+    margin-block: clamp(26px, 5cqi, 60px);
+    padding: clamp(16px, 3.5cqi, 42px);
+    border-block-start: 3px solid var(--kkb-green);
+    background: var(--kkb-paper);
+}
+
+.kkb .kkb-subscriptions h2 {
+    margin-block-end: 8px;
+    font: 400 clamp(24px, 3.5cqi, 42px)/1.15 var(--kkb-serif);
+}
+
+.kkb .kkb-subscriptions form {
+    display: grid;
+    gap: 7px;
+    min-inline-size: 0;
+    margin: 0;
+}
+
+.kkb .kkb-subscription-controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.kkb .kkb-subscription-controls input {
+    flex: 1 1 12rem;
+    min-inline-size: 0;
+    min-block-size: 44px;
+    padding: 8px 10px;
+    border: 1px solid var(--kkb-muted);
+    border-radius: 3px;
+    background: var(--kkb-white);
+    color: var(--kkb-ink);
+}
+
+.kkb .kkb-subscription-controls button {
+    min-block-size: 44px;
+}
+
+.kkb .kkb-subscription-consent {
+    display: flex;
+    gap: 8px;
+    align-items: baseline;
+    padding-block: 4px;
+    cursor: pointer;
+}
+
+.kkb .kkb-subscription-consent input {
+    flex: none;
+    margin: 0;
+    accent-color: var(--kkb-green);
+}
+
+@container (min-width: 46rem) {
+    .kkb .kkb-subscriptions {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr);
+        align-items: center;
+    }
+}

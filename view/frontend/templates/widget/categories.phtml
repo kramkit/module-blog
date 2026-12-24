@@ -1,0 +1,24 @@
+<?php
+/** @var \KramKit\Blog\Block\Widget\Fragment $block */
+$data = $block->dataSet();
+$links = $block->links();
+$render = static function (int $parent) use ($data, $links, $block, &$render): void {
+    if (!isset($data['branches'][$parent])) {
+        return;
+    }
+    ?>
+    <ul role="list" class="kkb-widget-categories">
+        <?php foreach ($data['branches'][$parent] as $term): ?>
+            <li>
+                <a href="<?= $block->escapeUrl($links->term($term)) ?>"><?= $block->escapeHtml($term['name']) ?></a>
+                <?php $render($term['id']); ?>
+            </li>
+        <?php endforeach; ?>
+    </ul>
+    <?php
+};
+?>
+<nav class="kkb kkb-strip kkb-widget kkb-widget--categories" aria-label="<?= $block->escapeHtmlAttr($data['title']) ?>">
+    <h2><?= $block->escapeHtml($data['title']) ?></h2>
+    <?php $render(0); ?>
+</nav>

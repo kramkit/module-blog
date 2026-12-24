@@ -1,0 +1,23 @@
+<?xml version="1.0"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:framework:Acl/etc/acl.xsd">
+    <acl>
+        <resources>
+            <resource id="Magento_Backend::admin">
+                <resource id="Magento_Backend::content">
+                    <resource id="Magento_Backend::content_elements">
+                        <resource id="KramKit_Blog::blog" title="KramKit Blog" translate="title" sortOrder="45">
+                            <resource id="KramKit_Blog::studio" title="Open the studio and edit drafts" translate="title"/>
+                            <resource id="KramKit_Blog::publish" title="Publish, schedule and edit live posts" translate="title"/>
+                            <resource id="KramKit_Blog::delete" title="Delete content" translate="title"/>
+                            <resource id="KramKit_Blog::terms" title="Manage categories, tags, series and authors" translate="title"/>
+                            <resource id="KramKit_Blog::moderate" title="Moderate and reply to comments" translate="title"/>
+                            <resource id="KramKit_Blog::config" title="Configure KramKit Blog" translate="title"/>
+                            <resource id="KramKit_Blog::assistant" title="Request external writing suggestions" translate="title"/>
+                            <resource id="KramKit_Blog::revenue" title="View attributed sales" translate="title"/>
+                        </resource>
+                    </resource>
+                </resource>
+            </resource>
+        </resources>
+    </acl>
+</config>

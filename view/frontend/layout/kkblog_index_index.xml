@@ -1,0 +1,17 @@
+<?xml version="1.0"?>
+<page xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" layout="1column" xsi:noNamespaceSchemaLocation="urn:magento:framework:View/Layout/etc/page_configuration.xsd">
+    <head>
+        <css src="KramKit_Blog::css/blog.css"/>
+        <script src="KramKit_Blog::js/blog.js" defer="defer"/>
+        <css src="KramKit_Blog::css/subscriptions.css"/>
+    </head>
+    <body>
+        <referenceBlock name="page.main.title" remove="true"/>
+        <referenceContainer name="content">
+            <block class="KramKit\Blog\Block\View" name="kramkit.blog.view" template="KramKit_Blog::view.phtml" cacheable="false">
+                <block class="KramKit\Blog\Block\Subscriptions" name="kramkit.blog.subscriptions" as="subscriptions" template="KramKit_Blog::subscriptions.phtml"/>
+            </block>
+            <block class="KramKit\Blog\Block\View" name="kramkit.blog.schema" template="KramKit_Blog::schema.phtml"/>
+        </referenceContainer>
+    </body>
+</page>

@@ -1,0 +1,137 @@
+.kkb-path .kkb-path-grid {
+    display: grid;
+    overflow: hidden;
+    border-radius: 12px;
+    background: var(--kkb-paper);
+    border: 1px solid var(--kkb-line);
+}
+.kkb-path .kkb-path-cover {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 16px;
+    padding: clamp(20px, 4cqi, 46px);
+    color: var(--kkb-white);
+    background: var(--kkb-green-deep);
+}
+.kkb-path .kkb-path-time {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--kkb-gold);
+    font-size: 14px;
+    font-weight: 600;
+}
+.kkb-path .kkb-path-time svg {
+    width: 18px;
+    height: 18px;
+}
+.kkb-path .kkb-path-cover h2 {
+    margin: 0;
+    color: inherit;
+    font: 400 clamp(28px, 4.1cqi, 48px)/1.08 var(--kkb-serif);
+    letter-spacing: -.025em;
+    text-wrap: balance;
+}
+.kkb-path .kkb-path-map {
+    display: none;
+    color: var(--kkb-gold);
+    width: 100%;
+    max-height: 100px;
+    margin-block: auto;
+}
+.kkb-path .kkb-path-progress {
+    width: 100%;
+    margin-block-start: auto;
+    font-size: 14px;
+    font-variant-numeric: tabular-nums;
+}
+.kkb-path [data-path-notice]:not(:empty) {
+    display: block;
+    margin-block-start: 8px;
+    color: var(--kkb-gold);
+    line-height: 1.4;
+}
+.kkb-path progress {
+    display: block;
+    appearance: none;
+    width: 100%;
+    height: 6px;
+    margin: 0 0 10px;
+    border: none;
+    border-radius: 4px;
+    overflow: hidden;
+    background: #53746a;
+    accent-color: var(--kkb-gold);
+}
+.kkb-path progress::-webkit-progress-bar { background: #53746a; }
+.kkb-path progress::-webkit-progress-value { background: var(--kkb-gold); transition: none; }
+.kkb-path progress::-moz-progress-bar { background: var(--kkb-gold); transition: none; }
+.kkb-path .kkb-steps {
+    display: grid;
+    align-content: center;
+    list-style: none;
+    padding: 4px clamp(14px, 3cqi, 32px);
+    margin: 0;
+    min-width: 0;
+}
+.kkb-path .kkb-step {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: clamp(10px, 2cqi, 24px);
+    padding-block: 20px;
+    margin: 0;
+}
+.kkb-path .kkb-step + .kkb-step { border-block-start: 1px solid var(--kkb-line); }
+.kkb-path .kkb-step-number {
+    font: italic 22px/1 var(--kkb-serif);
+    color: var(--kkb-green);
+}
+.kkb-path .kkb-step h3 {
+    margin: 0 0 5px;
+    font: 500 clamp(20px, 2.2cqi, 26px)/1.2 var(--kkb-serif);
+}
+.kkb-path .kkb-step h3 a {
+    color: var(--kkb-ink);
+    text-decoration: none;
+}
+.kkb-path .kkb-step h3 a:is(:hover, :focus-visible) {
+    text-decoration: underline;
+    text-underline-offset: .15em;
+}
+.kkb-path .kkb-step-info > span {
+    display: block;
+    color: var(--kkb-muted);
+    font-size: 13px;
+}
+.kkb-path .kkb-step-toggle {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    min-width: 44px;
+    min-height: 48px;
+    margin: 0;
+    color: var(--kkb-green-deep);
+    font-size: 12px;
+    cursor: pointer;
+}
+.kkb-path .kkb-step-toggle input[type="checkbox"] {
+    position: static;
+    margin: 0;
+    width: 21px;
+    height: 21px;
+    accent-color: var(--kkb-green);
+    cursor: pointer;
+}
+.kkb-path .kkb-step:has(:checked) .kkb-step-number {
+    color: var(--kkb-muted);
+    text-decoration: line-through;
+}
+@container (min-width: 680px) {
+    .kkb-path .kkb-path-grid { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); }
+    .kkb-path .kkb-path-map { display: block; }
+    .kkb-path .kkb-step-toggle { flex-direction: row; gap: 8px; }
+}

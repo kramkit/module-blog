@@ -1,0 +1,219 @@
+type Query {
+    kramKitBlog(
+        slug: String
+        search: String
+        term_id: Int
+        featured: Boolean
+        page: Int = 1
+        page_size: Int = 12
+        term_ids: [Int!]
+        product_sku: String
+        archive_month: String
+        sort: KramKitBlogSort = LATEST
+    ): KramKitBlogResult! @resolver(class: "KramKit\\Blog\\Model\\Resolver\\Articles") @cache(cacheable: false)
+
+    kramKitBlogArticle(id: Int, slug: String): KramKitBlogArticle
+        @resolver(class: "KramKit\\Blog\\Model\\Resolver\\Article") @cache(cacheable: false)
+
+    kramKitBlogTerms(
+        kind: KramKitBlogTermKind
+        slug: String
+        parent_id: Int
+        page: Int = 1
+        page_size: Int = 25
+    ): KramKitBlogTermResult! @resolver(class: "KramKit\\Blog\\Model\\Resolver\\Terms") @cache(cacheable: false)
+
+    kramKitBlogReadingPath(article_ids: [Int!]!): KramKitBlogReadingPath!
+        @resolver(class: "KramKit\\Blog\\Model\\Resolver\\ReadingPath") @cache(cacheable: false)
+
+    kramKitBlogSettings: KramKitBlogSettings!
+        @resolver(class: "KramKit\\Blog\\Model\\Resolver\\PublicSettings") @cache(cacheable: false)
+}
+
+type Mutation {
+    kramKitBlogSubmitComment(input: KramKitBlogCommentInput!): KramKitBlogCommentReceipt
+        @resolver(class: "KramKit\\Blog\\Model\\Resolver\\SubmitComment")
+
+    kramKitBlogLikeArticle(article_id: Int!): KramKitBlogLikeReceipt
+        @resolver(class: "KramKit\\Blog\\Model\\Resolver\\LikeArticle")
+}
+
+enum KramKitBlogSort {
+    LATEST
+    OLDEST
+    POPULAR
+    FEATURED
+    SERIES
+}
+
+enum KramKitBlogTermKind {
+    CATEGORY
+    AUTHOR
+    TAG
+    SERIES
+}
+
+type KramKitBlogResult {
+    total_count: Int!
+    items: [KramKitBlogArticle!]!
+    terms: [KramKitBlogTerm!]!
+    page_info: KramKitBlogPageInfo!
+}
+
+type KramKitBlogTermResult {
+    total_count: Int!
+    items: [KramKitBlogTerm!]!
+    page_info: KramKitBlogPageInfo!
+}
+
+type KramKitBlogPageInfo {
+    current_page: Int!
+    page_size: Int!
+    total_pages: Int!
+}
+
+type KramKitBlogArticle {
+    id: Int!
+    title: String!
+    slug: String!
+    url: String!
+    excerpt: String!
+    body_html: String!
+    image_url: String!
+    image_alt: String!
+    featured: Boolean!
+    published_at: String!
+    updated_at: String!
+    reading_minutes: Int!
+    terms: [KramKitBlogTerm!]!
+    canonical_url: String!
+    meta_title: String!
+    meta_description: String!
+    noindex: Boolean!
+    series_part: Int!
+    comments_open: Boolean!
+    headings: [KramKitBlogHeading!]! @resolver(class: "KramKit\\Blog\\Model\\Resolver\\ArticleField")
+    rendered_html: String! @resolver(class: "KramKit\\Blog\\Model\\Resolver\\ArticleField")
+    related_articles: [KramKitBlogArticleSummary!]! @resolver(class: "KramKit\\Blog\\Model\\Resolver\\ArticleField")
+    series_articles(page: Int = 1, page_size: Int = 12): KramKitBlogArticleSummaryResult!
+        @resolver(class: "KramKit\\Blog\\Model\\Resolver\\ArticleField")
+    previous_article: KramKitBlogArticleSummary @resolver(class: "KramKit\\Blog\\Model\\Resolver\\ArticleField")
+    next_article: KramKitBlogArticleSummary @resolver(class: "KramKit\\Blog\\Model\\Resolver\\ArticleField")
+    products: [KramKitBlogProduct!]! @resolver(class: "KramKit\\Blog\\Model\\Resolver\\ArticleField")
+    comments(page: Int = 1, page_size: Int = 25): KramKitBlogCommentResult!
+        @resolver(class: "KramKit\\Blog\\Model\\Resolver\\ArticleField")
+}
+
+type KramKitBlogArticleSummary {
+    id: Int!
+    title: String!
+    slug: String!
+    url: String!
+    excerpt: String!
+    image_url: String!
+    image_alt: String!
+    published_at: String!
+    series_part: Int!
+}
+
+type KramKitBlogArticleSummaryResult {
+    total_count: Int!
+    items: [KramKitBlogArticleSummary!]!
+    page_info: KramKitBlogPageInfo!
+}
+
+type KramKitBlogTerm {
+    id: Int!
+    kind: String!
+    name: String!
+    slug: String!
+    url: String!
+    description: String!
+    parent_id: Int
+    image_url: String!
+    link: String!
+    meta_title: String!
+    meta_description: String!
+    position: Int!
+}
+
+type KramKitBlogHeading {
+    id: String!
+    text: String!
+    level: Int!
+}
+
+type KramKitBlogProduct {
+    sku: String!
+    name: String!
+    image_url: String!
+    url: String!
+}
+
+type KramKitBlogCommentResult {
+    total_count: Int!
+    items: [KramKitBlogComment!]!
+    page_info: KramKitBlogPageInfo!
+}
+
+type KramKitBlogComment {
+    id: Int!
+    parent_id: Int
+    name: String!
+    body: String!
+    created_at: String!
+}
+
+type KramKitBlogReadingPath {
+    total_count: Int!
+    total_minutes: Int!
+    steps: [KramKitBlogReadingStep!]!
+}
+
+type KramKitBlogReadingStep {
+    position: Int!
+    starts_at_minute: Int!
+    reading_minutes: Int!
+    article: KramKitBlogArticleSummary!
+}
+
+type KramKitBlogDesign {
+    key: String!
+    label: String!
+    cover: String!
+    cards: [String!]!
+}
+
+type KramKitBlogSettings {
+    design: KramKitBlogDesign
+    enabled: Boolean!
+    title: String!
+    intro: String!
+    url: String!
+    meta_title: String!
+    meta_description: String!
+    comments_enabled: Boolean!
+    likes_enabled: Boolean!
+    search_enabled: Boolean!
+    product_links_enabled: Boolean!
+}
+
+input KramKitBlogCommentInput {
+    article_id: Int!
+    parent_id: Int
+    name: String!
+    body: String!
+}
+
+enum KramKitBlogCommentSubmissionStatus {
+    PENDING
+}
+
+type KramKitBlogCommentReceipt {
+    status: KramKitBlogCommentSubmissionStatus!
+}
+
+type KramKitBlogLikeReceipt {
+    added: Boolean!
+    like_count: Int!
+}

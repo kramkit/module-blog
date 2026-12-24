@@ -1,0 +1,22 @@
+<?php
+/** @var \KramKit\Blog\Block\Widget\Fragment $block */
+$data = $block->dataSet();
+$links = $block->links();
+?>
+<nav class="kkb kkb-strip kkb-widget kkb-widget--topics" aria-label="<?= $block->escapeHtmlAttr($data['title']) ?>">
+    <h2><?= $block->escapeHtml($data['title']) ?></h2>
+    <ul role="list" class="kkb-widget-topics">
+        <?php foreach ($data['items'] as $term): ?>
+            <?php
+            $count = (int)$term['articles'];
+            $label = $count === 1 ? __('%1, 1 article', $term['name']) : __('%1, %2 articles', $term['name'], $count);
+            ?>
+            <li>
+                <a href="<?= $block->escapeUrl($links->term($term)) ?>" aria-label="<?= $block->escapeHtmlAttr($label) ?>">
+                    <span><?= $block->escapeHtml($term['name']) ?></span>
+                    <span class="kkb-widget-count" aria-hidden="true"><?= $block->escapeHtml($count) ?></span>
+                </a>
+            </li>
+        <?php endforeach; ?>
+    </ul>
+</nav>

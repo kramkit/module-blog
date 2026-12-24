@@ -1,0 +1,20 @@
+<?xml version="1.0"?>
+<page xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+      xsi:noNamespaceSchemaLocation="urn:magento:framework:View/Layout/etc/page_configuration.xsd">
+    <update handle="kkblog_studio_shell"/>
+    <head>
+        <css src="KramKit_Blog::css/editions.css"/>
+        <css src="KramKit_Blog::css/product-suggestions.css"/>
+    </head>
+    <body>
+        <referenceContainer name="content">
+            <block class="KramKit\Blog\Block\Adminhtml\Studio" name="kramkit.blog.workspace" template="KramKit_Blog::workspace.phtml">
+                <block class="KramKit\Blog\Block\Adminhtml\Studio" name="kramkit.blog.content" as="content" template="KramKit_Blog::editor.phtml">
+                    <block class="KramKit\Blog\Block\Adminhtml\Editions" name="kramkit.blog.editions" as="editions" template="KramKit_Blog::editions.phtml"/>
+                    <block class="KramKit\Blog\Block\Adminhtml\ProductSuggestions" name="kramkit.blog.suggestions" as="product_suggestions" template="KramKit_Blog::product-suggestions.phtml"/>
+                    <block class="KramKit\Blog\Block\Adminhtml\VisualContent" name="kramkit.blog.visual" as="visual" template="KramKit_Blog::visual.phtml"/>
+                </block>
+            </block>
+        </referenceContainer>
+    </body>
+</page>

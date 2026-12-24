@@ -1,0 +1,10 @@
+<?php
+/** @var \KramKit\Blog\Block\Widget\Fragment $block */
+$data = $block->dataSet();
+?>
+<section class="kkb kkb-strip kkb-widget kkb-widget--feed" aria-label="<?= $block->escapeHtmlAttr($data['title']) ?>">
+    <h2><?= $block->escapeHtml($data['title']) ?></h2>
+    <a class="kkb-widget-action" href="<?= $block->escapeUrl($block->links()->path('feed')) ?>" type="application/rss+xml">
+        <?= $block->escapeHtml(__('Open RSS feed')) ?>
+    </a>
+</section>

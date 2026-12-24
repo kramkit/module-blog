@@ -1,0 +1,207 @@
+<?xml version="1.0"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:module:Magento_Config:etc/system_file.xsd">
+    <system>
+        <section id="kramkit_blog" translate="label" sortOrder="398" showInDefault="1" showInWebsite="1" showInStore="1">
+            <label>KramKit Blog</label>
+            <tab>general</tab>
+            <resource>KramKit_Blog::config</resource>
+            <group id="general" translate="label" sortOrder="10" showInDefault="1" showInWebsite="1" showInStore="1">
+                <label>Publication</label>
+                <field id="enabled" translate="label comment" type="select" sortOrder="10" showInDefault="1" showInWebsite="1" showInStore="1" canRestore="1">
+                    <label>Enable storefront</label>
+                    <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+                    <comment>Check the address and publish your first post before enabling the blog.</comment>
+                </field>
+                <field id="route" translate="label comment" type="text" sortOrder="20" showInDefault="1" showInWebsite="1" showInStore="1" canRestore="1">
+                    <label>Blog URL key</label>
+                    <backend_model>KramKit\Blog\Model\Source\Route</backend_model>
+                    <comment>Use a unique lowercase URL key, such as journal. Changing the root requires a redirect for existing links.</comment>
+                </field>
+                <field id="title" translate="label" type="text" sortOrder="30" showInDefault="1" showInWebsite="1" showInStore="1" canRestore="1">
+                    <label>Blog title</label>
+                </field>
+                <field id="intro" translate="label" type="textarea" sortOrder="40" showInDefault="1" showInWebsite="1" showInStore="1" canRestore="1">
+                    <label>Introduction</label>
+                </field>
+                <field id="meta_title" translate="label" type="text" sortOrder="50" showInDefault="1" showInWebsite="1" showInStore="1" canRestore="1">
+                    <label>Search title</label>
+                </field>
+                <field id="meta_description" translate="label" type="textarea" sortOrder="60" showInDefault="1" showInWebsite="1" showInStore="1" canRestore="1">
+                    <label>Meta description</label>
+                </field>
+                <field id="menu" translate="label" type="select" sortOrder="70" showInDefault="1" showInWebsite="1" showInStore="1" canRestore="1">
+                    <label>Add a link to the main menu</label>
+                    <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+                </field>
+                <field id="layout" translate="label" type="select" sortOrder="80" showInDefault="1" showInWebsite="1" showInStore="1" canRestore="1">
+                    <label>Listing design</label>
+                    <source_model>KramKit\Blog\Model\Source\Design</source_model>
+                    <frontend_model>KramKit\Blog\Block\Adminhtml\System\DesignPicker</frontend_model>
+                </field>
+                <field id="per_page" translate="label comment" type="text" sortOrder="90" showInDefault="1" showInWebsite="1" showInStore="1" canRestore="1">
+                    <label>Posts per page</label>
+                    <validate>required-entry validate-digits validate-greater-than-zero</validate>
+                    <comment>Choose a value between 1 and 48.</comment>
+                </field>
+            </group>
+            <group id="reading" translate="label" sortOrder="20" showInDefault="1" showInWebsite="1" showInStore="1">
+                <label>Reading and discovery</label>
+                <field id="comments" translate="label comment" type="select" sortOrder="10" showInDefault="1" showInWebsite="1" showInStore="1" canRestore="1">
+                    <label>Accept moderated comments</label>
+                    <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+                    <comment>Only approved comments appear. Turn off to close submissions.</comment>
+                </field>
+                <field id="engagement" translate="label comment" type="select" sortOrder="20" showInDefault="1" showInWebsite="1" showInStore="1" canRestore="1">
+                    <label>Count views and allow likes</label>
+                    <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+                    <comment>Counts are approximate and limited by browser session.</comment>
+                </field>
+                <field id="share" translate="label" type="select" sortOrder="30" showInDefault="1" showInWebsite="1" showInStore="1" canRestore="1">
+                    <label>Show sharing tools</label>
+                    <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+                </field>
+                <field id="feed" translate="label comment" type="select" sortOrder="40" showInDefault="1" showInWebsite="1" showInStore="1" canRestore="1">
+                    <label>Publish RSS and JSON feeds</label>
+                    <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+                    <comment>Only unrestricted, indexable posts appear in public feeds.</comment>
+                </field>
+                <field id="sitemap" translate="label comment" type="select" sortOrder="50" showInDefault="1" showInWebsite="1" showInStore="1" canRestore="1">
+                    <label>Publish an XML sitemap</label>
+                    <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+                    <comment>Submit the blog address followed by /sitemap.xml to search engines.</comment>
+                </field>
+                <field id="products" translate="label comment" type="select" sortOrder="60" showInDefault="1" showInWebsite="1" showInStore="1" canRestore="1">
+                    <label>Show linked products in articles</label>
+                    <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+                    <comment>Only products visible in this store can appear.</comment>
+                </field>
+                <field id="auto_products" translate="label comment" type="select" sortOrder="62" showInDefault="1" showInWebsite="1" showInStore="1" canRestore="1">
+                    <label>Suggest products from article content</label>
+                    <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+                    <comment>Show automatic matches after the editor’s picks. Save an article to refresh its matches. Run bin/magento kramkit:blog:match-products to refresh the catalog for existing articles.</comment>
+                    <depends><field id="products">1</field></depends>
+                </field>
+                <field id="auto_product_limit" translate="label" type="text" sortOrder="64" showInDefault="1" showInWebsite="1" showInStore="1" canRestore="1">
+                    <label>Automatic products per article (1–12)</label>
+                    <validate>required-entry validate-digits validate-digits-range digits-range-1-12</validate>
+                    <depends><field id="products">1</field><field id="auto_products">1</field></depends>
+                </field>
+                <field id="product_posts" translate="label" type="select" sortOrder="70" showInDefault="1" showInWebsite="1" showInStore="1" canRestore="1">
+                    <label>Show related reading on product pages</label>
+                    <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+                </field>
+                <field id="search" translate="label" type="select" sortOrder="80" showInDefault="1" showInWebsite="1" showInStore="1" canRestore="1">
+                    <label>Include matching posts on catalog search pages</label>
+                    <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+                </field>
+                <field id="recommend" translate="label comment" type="select" sortOrder="90" showInDefault="1" showInWebsite="1" showInStore="1" canRestore="1">
+                    <label>Fill related reading automatically</label>
+                    <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+                    <comment>Prioritize manual selections, then suggest posts that share topics.</comment>
+                </field>
+                <field id="fast_fragments" translate="label comment" type="select" sortOrder="100" showInDefault="1" showInWebsite="1" showInStore="1" canRestore="1">
+                    <label>Render built-in blog fragments directly</label>
+                    <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+                    <comment>Skips block events and toHtml plugins on built-in fragment templates. Leave disabled if an extension changes the output through these hooks. Theme overrides always use standard rendering.</comment>
+                </field>
+            </group>
+            <group id="assistant" translate="label" sortOrder="50" showInDefault="1" showInWebsite="0" showInStore="0">
+                <label>Writing assistant</label>
+                <field id="enabled" translate="label comment" type="select" sortOrder="10" showInDefault="1" showInWebsite="0" showInStore="0">
+                    <label>Enable external writing suggestions</label>
+                    <comment>Only text explicitly submitted by an authorized editor is sent to the configured provider.</comment>
+                    <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+                </field>
+                <field id="endpoint" translate="label comment" type="text" sortOrder="20" showInDefault="1" showInWebsite="0" showInStore="0">
+                    <label>Chat completions endpoint</label>
+                    <comment>Enter the complete HTTPS URL of a public Chat Completions-compatible endpoint on port 443.</comment>
+                    <depends><field id="enabled">1</field></depends>
+                </field>
+                <field id="model" translate="label" type="text" sortOrder="30" showInDefault="1" showInWebsite="0" showInStore="0">
+                    <label>Model identifier</label>
+                    <depends><field id="enabled">1</field></depends>
+                </field>
+                <field id="api_key" translate="label" type="obscure" sortOrder="40" showInDefault="1" showInWebsite="0" showInStore="0">
+                    <label>API key</label>
+                    <backend_model>Magento\Config\Model\Config\Backend\Encrypted</backend_model>
+                    <depends><field id="enabled">1</field></depends>
+                </field>
+                <field id="cover_enabled" translate="label comment" type="select" sortOrder="50" showInDefault="1" showInWebsite="0" showInStore="0">
+                    <label>Enable cover image suggestions</label>
+                    <comment>Editors can request a cover preview from the same provider. Image requests may incur provider charges.</comment>
+                    <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+                    <depends><field id="enabled">1</field></depends>
+                </field>
+                <field id="cover_path" translate="label comment" type="text" sortOrder="60" showInDefault="1" showInWebsite="0" showInStore="0">
+                    <label>Image generation path</label>
+                    <comment>Enter the path on the chat provider's HTTPS host. Leave blank for /v1/images/generations.</comment>
+                    <depends><field id="enabled">1</field><field id="cover_enabled">1</field></depends>
+                </field>
+                <field id="cover_model" translate="label comment" type="text" sortOrder="70" showInDefault="1" showInWebsite="0" showInStore="0">
+                    <label>Cover image model identifier</label>
+                    <comment>Use an image model that returns inline base64 image data.</comment>
+                    <depends><field id="enabled">1</field><field id="cover_enabled">1</field></depends>
+                </field>
+            </group>
+            <group id="seo" translate="label" sortOrder="30" showInDefault="1" showInWebsite="1" showInStore="1">
+                <label>Search and social sharing</label>
+                <field id="title" translate="label comment" type="text" sortOrder="10" showInDefault="1" showInWebsite="1" showInStore="1" canRestore="1">
+                    <label>Automatic title</label>
+                    <comment>Available placeholders include {title}, {blog}, {author}, {category} and {store}. Manual metadata takes priority.</comment>
+                </field>
+                <field id="description" translate="label comment" type="text" sortOrder="20" showInDefault="1" showInWebsite="1" showInStore="1" canRestore="1">
+                    <label>Automatic description</label>
+                    <comment>Use {summary} for the article excerpt or the introduction. Descriptions are shortened to 160 characters.</comment>
+                </field>
+                <field id="image" translate="label comment" type="text" sortOrder="30" showInDefault="1" showInWebsite="1" showInStore="1" canRestore="1">
+                    <label>Default sharing image</label>
+                    <comment>Use a relative media path or an HTTPS image address.</comment>
+                </field>
+                <field id="alternates" translate="label comment" type="select" sortOrder="40" showInDefault="1" showInWebsite="1" showInStore="1" canRestore="1">
+                    <label>Link published translations</label>
+                    <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+                </field>
+                <field id="terms" translate="label comment" type="select" sortOrder="50" showInDefault="1" showInWebsite="1" showInStore="1" canRestore="1">
+                    <label>Include public topics in the sitemap</label>
+                    <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+                </field>
+            </group>
+            <group id="attribution" translate="label" sortOrder="40" showInDefault="1" showInWebsite="1" showInStore="1">
+                <label>Article sales</label>
+                <field id="enabled" translate="label comment" type="select" sortOrder="10" showInDefault="1" showInWebsite="1" showInStore="1" canRestore="1">
+                    <label>Measure sales from product links</label>
+                    <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+                </field>
+                <field id="hours" translate="label comment" type="text" sortOrder="20" showInDefault="1" showInWebsite="1" showInStore="1" canRestore="1">
+                    <label>Hours from visit to cart</label>
+                    <comment>From 1 to 168 hours, within the same shopping session. Review your consent requirements before enabling.</comment>
+                </field>
+            </group>
+            <group id="subscriptions" translate="label" sortOrder="65" showInDefault="1" showInWebsite="1" showInStore="1">
+                <label>Article Email Subscriptions</label>
+                <field id="enabled" translate="label comment" type="select" sortOrder="10" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Enable Article Email Subscriptions</label>
+                    <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+                    <comment>Show a signup form and email confirmed subscribers when new public articles are published. Requires the Magento cron and a working email transport.</comment>
+                </field>
+                <field id="sender" translate="label" type="select" sortOrder="20" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Sender Identity</label>
+                    <source_model>Magento\Config\Model\Config\Source\Email\Identity</source_model>
+                </field>
+                <field id="confirm_template" translate="label" type="select" sortOrder="30" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Confirmation Email Template</label>
+                    <source_model>Magento\Config\Model\Config\Source\Email\Template</source_model>
+                </field>
+                <field id="article_template" translate="label" type="select" sortOrder="40" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>New Article Email Template</label>
+                    <source_model>Magento\Config\Model\Config\Source\Email\Template</source_model>
+                </field>
+                <field id="batch_size" translate="label comment" type="text" sortOrder="50" showInDefault="1" showInWebsite="1" showInStore="1" canRestore="1">
+                    <label>Recipients per campaign per run</label>
+                    <validate>required-entry validate-digits validate-digits-range digits-range-1-250</validate>
+                    <comment>Choose 1 to 250. Cron runs every five minutes and attempts up to four times this number across the store view. Check your email service limits before increasing the default of 10.</comment>
+                </field>
+            </group>
+        </section>
+    </system>
+</config>

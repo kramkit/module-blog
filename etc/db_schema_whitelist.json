@@ -1,0 +1,300 @@
+{
+    "kramkit_blog_post": {
+        "column": {
+            "id": true,
+            "version": true,
+            "title": true,
+            "slug": true,
+            "excerpt": true,
+            "body": true,
+            "image": true,
+            "image_alt": true,
+            "status": true,
+            "publish_at": true,
+            "expire_at": true,
+            "featured": true,
+            "allow_comments": true,
+            "meta_title": true,
+            "meta_description": true,
+            "noindex": true,
+            "canonical": true,
+            "store_ids": true,
+            "group_ids": true,
+            "related_ids": true,
+            "part": true,
+            "review_at": true,
+            "notes": true,
+            "created_at": true,
+            "updated_at": true,
+            "views": true,
+            "likes": true,
+            "reading_minutes": true,
+            "summary": true,
+            "translation_key": true,
+            "visual_block": true
+        },
+        "index": {
+            "KRAMKIT_BLOG_POST_STATUS_PUBLISH_AT_EXPIRE_AT": true,
+            "KRAMKIT_BLOG_POST_REVIEW_AT": true,
+            "KRAMKIT_BLOG_POST_UPDATED_AT": true,
+            "KRAMKIT_BLOG_POST_STATUS_PUBLISH_AT_ID": true,
+            "KRAMKIT_BLOG_POST_TRANSLATION_KEY": true
+        },
+        "constraint": {
+            "PRIMARY": true,
+            "KRAMKIT_BLOG_POST_SLUG": true
+        }
+    },
+    "kramkit_blog_term": {
+        "column": {
+            "id": true,
+            "kind": true,
+            "name": true,
+            "slug": true,
+            "description": true,
+            "image": true,
+            "link": true,
+            "meta_title": true,
+            "meta_description": true,
+            "parent_id": true,
+            "position": true,
+            "enabled": true,
+            "store_ids": true
+        },
+        "index": {
+            "KRAMKIT_BLOG_TERM_PARENT_ID": true
+        },
+        "constraint": {
+            "PRIMARY": true,
+            "KRAMKIT_BLOG_TERM_KIND_SLUG": true
+        }
+    },
+    "kramkit_blog_assignment": {
+        "column": {
+            "post_id": true,
+            "term_id": true,
+            "position": true
+        },
+        "index": {
+            "KRAMKIT_BLOG_ASSIGNMENT_TERM_ID_POST_ID": true
+        },
+        "constraint": {
+            "PRIMARY": true,
+            "KRAMKIT_BLOG_ASSIGNMENT_POST_ID_KRAMKIT_BLOG_POST_ID": true,
+            "KRAMKIT_BLOG_ASSIGNMENT_TERM_ID_KRAMKIT_BLOG_TERM_ID": true
+        }
+    },
+    "kramkit_blog_product": {
+        "column": {
+            "post_id": true,
+            "sku": true,
+            "position": true
+        },
+        "index": {
+            "KRAMKIT_BLOG_PRODUCT_SKU_POST_ID": true
+        },
+        "constraint": {
+            "PRIMARY": true,
+            "KRAMKIT_BLOG_PRODUCT_POST_ID_KRAMKIT_BLOG_POST_ID": true
+        }
+    },
+    "kramkit_blog_revision": {
+        "column": {
+            "post_id": true,
+            "version": true,
+            "actor": true,
+            "created_at": true,
+            "snapshot": true
+        },
+        "constraint": {
+            "PRIMARY": true,
+            "KRAMKIT_BLOG_REVISION_POST_ID_KRAMKIT_BLOG_POST_ID": true
+        }
+    },
+    "kramkit_blog_alias": {
+        "column": {
+            "slug": true,
+            "post_id": true
+        },
+        "constraint": {
+            "PRIMARY": true,
+            "KRAMKIT_BLOG_ALIAS_POST_ID_KRAMKIT_BLOG_POST_ID": true
+        }
+    },
+    "kramkit_blog_comment": {
+        "column": {
+            "id": true,
+            "post_id": true,
+            "store_id": true,
+            "parent_id": true,
+            "name": true,
+            "body": true,
+            "status": true,
+            "created_at": true
+        },
+        "index": {
+            "KRAMKIT_BLOG_COMMENT_POST_ID_STORE_ID_STATUS": true,
+            "KRAMKIT_BLOG_COMMENT_STATUS_CREATED_AT": true,
+            "KRAMKIT_BLOG_COMMENT_PARENT_ID": true
+        },
+        "constraint": {
+            "PRIMARY": true,
+            "KRAMKIT_BLOG_COMMENT_POST_ID_KRAMKIT_BLOG_POST_ID": true
+        }
+    },
+    "kramkit_blog_click": {
+        "column": {
+            "post_id": true,
+            "store_id": true,
+            "day": true,
+            "visits": true
+        },
+        "index": {
+            "KRAMKIT_BLOG_CLICK_DAY": true
+        },
+        "constraint": {
+            "PRIMARY": true,
+            "KRAMKIT_BLOG_CLICK_POST_ID_KRAMKIT_BLOG_POST_ID": true
+        }
+    },
+    "kramkit_blog_attribution": {
+        "column": {
+            "quote_item_id": true,
+            "order_item_id": true,
+            "post_id": true,
+            "store_id": true,
+            "added_at": true,
+            "order_id": true
+        },
+        "index": {
+            "KRAMKIT_BLOG_ATTRIBUTION_ADDED_AT": true
+        },
+        "constraint": {
+            "PRIMARY": true,
+            "KRAMKIT_BLOG_ATTRIBUTION_POST_ID_KRAMKIT_BLOG_POST_ID": true,
+            "KRAMKIT_BLOG_ATTRIBUTION_ORDER_ITEM_ID": true
+        }
+    },
+    "kramkit_blog_subscriber": {
+        "column": {
+            "id": true,
+            "store_id": true,
+            "email": true,
+            "requested_at": true,
+            "confirmed_at": true,
+            "consent_version": true,
+            "confirm_hash": true,
+            "confirm_expires": true,
+            "leave_hash": true,
+            "leave_secret": true
+        },
+        "index": {
+            "KRAMKIT_BLOG_SUBSCRIBER_CONFIRM_EXPIRES": true
+        },
+        "constraint": {
+            "PRIMARY": true,
+            "KRAMKIT_BLOG_SUBSCRIBER_STORE_ID_EMAIL": true,
+            "KRAMKIT_BLOG_SUBSCRIBER_CONFIRM_HASH": true,
+            "KRAMKIT_BLOG_SUBSCRIBER_LEAVE_HASH": true,
+            "KRAMKIT_BLOG_SUBSCRIBER_STORE_ID_STORE_STORE_ID": true
+        }
+    },
+    "kramkit_blog_subscription_rate": {
+        "column": {
+            "store_id": true,
+            "source_hash": true,
+            "bucket": true,
+            "attempts": true
+        },
+        "index": {
+            "KRAMKIT_BLOG_SUBSCRIPTION_RATE_BUCKET": true
+        },
+        "constraint": {
+            "PRIMARY": true,
+            "KRAMKIT_BLOG_SUBSCRIPTION_RATE_STORE_ID_STORE_STORE_ID": true
+        }
+    },
+    "kramkit_blog_subscription_state": {
+        "column": {
+            "store_id": true,
+            "since_at": true
+        },
+        "constraint": {
+            "PRIMARY": true,
+            "KRAMKIT_BLOG_SUBSCRIPTION_STATE_STORE_ID_STORE_STORE_ID": true
+        }
+    },
+    "kramkit_blog_campaign": {
+        "column": {
+            "id": true,
+            "store_id": true,
+            "post_id": true,
+            "publish_at": true,
+            "opened_at": true,
+            "closed_at": true,
+            "cursor_id": true,
+            "retries": true,
+            "retry_at": true,
+            "accepted": true,
+            "failed": true
+        },
+        "index": {
+            "KRAMKIT_BLOG_CAMPAIGN_STORE_ID_CLOSED_AT_RETRY_AT": true
+        },
+        "constraint": {
+            "PRIMARY": true,
+            "KRAMKIT_BLOG_CAMPAIGN_STORE_ID_POST_ID": true,
+            "KRAMKIT_BLOG_CAMPAIGN_STORE_ID_STORE_STORE_ID": true,
+            "KRAMKIT_BLOG_CAMPAIGN_POST_ID_KRAMKIT_BLOG_POST_ID": true
+        }
+    },
+    "kramkit_blog_customer_comment_rate": {
+        "column": {
+            "customer_id": true,
+            "submitted_at": true
+        },
+        "constraint": {
+            "PRIMARY": true,
+            "KRAMKIT_BLOG_CSTR_COMMENT_RATE_CSTR_ID_CSTR_ENTT_ENTT_ID": true
+        }
+    },
+    "kramkit_blog_customer_like": {
+        "column": {
+            "post_id": true,
+            "customer_id": true
+        },
+        "index": {
+            "KRAMKIT_BLOG_CUSTOMER_LIKE_CUSTOMER_ID": true
+        },
+        "constraint": {
+            "PRIMARY": true,
+            "KRAMKIT_BLOG_CUSTOMER_LIKE_POST_ID_KRAMKIT_BLOG_POST_ID": true,
+            "KRAMKIT_BLOG_CUSTOMER_LIKE_CUSTOMER_ID_CUSTOMER_ENTITY_ENTITY_ID": true
+        }
+    },
+    "kramkit_blog_generation": {
+        "column": {
+            "id": true,
+            "stamp": true
+        },
+        "constraint": {
+            "PRIMARY": true
+        }
+    },
+    "kramkit_blog_product_match": {
+        "column": {
+            "post_id": true,
+            "store_id": true,
+            "sku": true,
+            "position": true
+        },
+        "index": {
+            "KRAMKIT_BLOG_PRODUCT_MATCH_STORE_ID_SKU_POST_ID": true
+        },
+        "constraint": {
+            "PRIMARY": true,
+            "KRAMKIT_BLOG_PRODUCT_MATCH_POST_ID_KRAMKIT_BLOG_POST_ID": true,
+            "KRAMKIT_BLOG_PRODUCT_MATCH_STORE_ID_STORE_STORE_ID": true
+        }
+    }
+}

@@ -1,0 +1,57 @@
+<?php
+/** @var \KramKit\Blog\Block\Adminhtml\Studio $block */
+$post = $block->preview();
+$current = $block->post();
+$states = $block->statuses();
+$state = $block->workflow($post);
+?>
+<div class="kkb-heading">
+    <div><h1><?= $block->escapeHtml(__('Article preview')) ?></h1>
+        <p><?= $block->escapeHtml(__('Saved version %1 · %2', $post['version'], $states[$state] ?? $state)) ?></p></div>
+    <a class="kkb-button" href="<?= $block->escapeUrl($block->url('post/edit', ['id' => $post['id']])) ?>"><?= $block->escapeHtml(__('Back to editor')) ?></a>
+</div>
+<?php if ((int)$current['version'] !== (int)$post['version']): ?>
+    <section class="kkb-card kkb-panel">
+        <h2><?= $block->escapeHtml(__('Changes since this version')) ?></h2>
+        <?php $changes = $block->comparison($post, $current); ?>
+        <?php if ($changes): ?>
+            <div class="kkb-table-scroll">
+                <table class="kkb-table">
+                    <thead><tr>
+                        <th scope="col"><?= $block->escapeHtml(__('Field')) ?></th>
+                        <th scope="col"><?= $block->escapeHtml(__('Version %1', $post['version'])) ?></th>
+                        <th scope="col"><?= $block->escapeHtml(__('Current version %1', $current['version'])) ?></th>
+                    </tr></thead>
+                    <tbody>
+                    <?php foreach ($changes as $change): ?>
+                        <tr>
+                            <th scope="row"><?= $block->escapeHtml($change['label']) ?></th>
+                            <?php foreach ($change['values'] as $value): ?>
+                                <td>
+                                    <?php if (mb_strlen($value) > 250): ?>
+                                        <details><summary><?= $block->escapeHtml(__('Show %1 characters', mb_strlen($value))) ?></summary>
+                                            <div><?= $block->escapeHtml($value) ?></div>
+                                        </details>
+                                    <?php else: ?>
+                                        <?= $block->escapeHtml($value === '' ? '—' : $value) ?>
+                                    <?php endif; ?>
+                                </td>
+                            <?php endforeach; ?>
+                        </tr>
+                    <?php endforeach; ?>
+                    </tbody>
+                </table>
+            </div>
+        <?php else: ?>
+            <p><?= $block->escapeHtml(__('The article content and settings match.')) ?></p>
+        <?php endif; ?>
+    </section>
+<?php endif; ?>
+<article class="kkb-card kkb-preview-article">
+    <h2><?= $block->escapeHtml($post['title']) ?></h2>
+    <?php if (!empty($post['excerpt'])): ?><p class="kkb-preview-excerpt"><?= $block->escapeHtml($post['excerpt']) ?></p><?php endif; ?>
+    <?php if (!empty($post['image'])): ?>
+        <img class="kkb-preview-image" src="<?= $block->escapeUrl($block->links()->image($post['image'])) ?>" alt="<?= $block->escapeHtmlAttr($post['image_alt']) ?>">
+    <?php endif; ?>
+    <div class="kkb-reading"><?= /* @noEscape */ $block->clean($post['body']) ?></div>
+</article>

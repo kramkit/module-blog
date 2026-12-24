@@ -1,0 +1,5 @@
+<?xml version="1.0"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:module:Magento_Email:etc/email_templates.xsd">
+    <template id="kramkit_blog_subscriptions_confirm_template" label="Blog Article Subscription Confirmation" file="confirm.html" type="html" module="KramKit_Blog" area="frontend"/>
+    <template id="kramkit_blog_subscriptions_article_template" label="Blog New Article Email" file="article.html" type="html" module="KramKit_Blog" area="frontend"/>
+</config>

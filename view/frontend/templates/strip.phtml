@@ -1,0 +1,50 @@
+<?php
+/** @var \Magento\Framework\View\Element\Template $block */
+$data = $block->dataSet();
+$links = $block->links();
+$terms = array_column($data['terms'], null, 'id');
+?>
+<?php if ($data['items']): ?>
+    <section class="kkb kkb-strip" aria-label="<?= $block->escapeHtmlAttr($data['title']) ?>">
+        <div class="kkb-section-heading">
+            <h2><?= $block->escapeHtml($data['title']) ?></h2>
+            <a class="kkb-text-link" href="<?= $block->escapeUrl($links->home()) ?>">
+                <?= $block->escapeHtml(__('Browse articles')) ?>
+            </a>
+        </div>
+        <div class="kkb-cards">
+            <?php foreach ($data['items'] as $article): ?>
+                <?php $image = $links->image((string) $article['image']); ?>
+                <article class="kkb-card">
+                    <div class="kkb-media" data-pattern="<?= (int) $article['id'] % 4 ?>">
+                        <?php if ($image !== ''): ?>
+                            <img src="<?= $block->escapeUrl($image) ?>"
+                                 alt="<?= $block->escapeHtmlAttr($article['image_alt']) ?>"
+                                 loading="lazy" decoding="async">
+                        <?php else: ?>
+                            <div class="kkb-art" aria-hidden="true"><span></span></div>
+                        <?php endif; ?>
+                    </div>
+                    <div class="kkb-card-content">
+                        <?php foreach ($article['categories'] as $categoryId): ?>
+                            <?php if (isset($terms[$categoryId])): ?>
+                                <a class="kkb-kicker" href="<?= $block->escapeUrl($links->term($terms[$categoryId])) ?>">
+                                    <?= $block->escapeHtml($terms[$categoryId]['name']) ?>
+                                </a>
+                                <?php break; ?>
+                            <?php endif; ?>
+                        <?php endforeach; ?>
+                        <h3 class="kkb-card-title">
+                            <a href="<?= $block->escapeUrl($links->post($article)) ?>">
+                                <?= $block->escapeHtml($article['title']) ?>
+                            </a>
+                        </h3>
+                        <div class="kkb-meta">
+                            <span><?= $block->escapeHtml(__('%1 min read', (int) $article['minutes'])) ?></span>
+                        </div>
+                    </div>
+                </article>
+            <?php endforeach; ?>
+        </div>
+    </section>
+<?php endif; ?>

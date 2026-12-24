@@ -1,0 +1,34 @@
+<?php
+/** @var \KramKit\Blog\Block\Adminhtml\Studio $block */
+$navigation = [
+    'studio' => ['studio/index', 'studio', __('Articles')],
+    'calendar' => ['studio/calendar', 'studio', __('Calendar')],
+    'insights' => ['studio/insights', 'studio', __('Insights')],
+    'term' => ['term/index', 'terms', __('Taxonomy')],
+    'comment' => ['comment/index', 'moderate', __('Comments')],
+];
+?>
+<div class="kkb" data-kkb-studio>
+    <header class="kkb-masthead">
+        <div class="kkb-brand">
+            <span class="kkb-brand-mark" aria-hidden="true">K</span>
+            <span><?= $block->escapeHtml(__('Blog Studio')) ?></span>
+        </div>
+        <nav class="kkb-nav" aria-label="<?= $block->escapeHtmlAttr(__('Blog Studio navigation')) ?>">
+            <?php foreach ($navigation as $key => [$route, $resource, $label]): ?>
+                <?php if ($block->can($resource)): ?>
+                    <a href="<?= $block->escapeUrl($block->url($route)) ?>"
+                        <?= $key === $block->section() ? 'aria-current="page"' : '' ?>>
+                        <?= $block->escapeHtml($label) ?>
+                    </a>
+                <?php endif; ?>
+            <?php endforeach; ?>
+        </nav>
+        <?php if ($block->can('config')): ?>
+            <a class="kkb-masthead-settings" href="<?= $block->escapeUrl($block->getUrl('adminhtml/system_config/edit', ['section' => 'kramkit_blog'])) ?>">
+                <?= $block->escapeHtml(__('Settings')) ?>
+            </a>
+        <?php endif; ?>
+    </header>
+    <div class="kkb-main"><?= /* @noEscape */ $block->getChildHtml('content') ?></div>
+</div>

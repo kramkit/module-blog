@@ -1,0 +1,27 @@
+<?php
+/** @var \Magento\Framework\View\Element\Template $block */
+use KramKit\Blog\Block\Placement;
+use KramKit\Blog\Model\Widget\Type;
+
+$mode = (string)($block->getPlacementMode() ?? 'latest');
+$type = Type::tryFrom($mode);
+$params = [
+    'title' => (string)$block->getHeading(),
+    'limit' => (int)($block->getLimit() ?: 3),
+    'term_id' => (string)$block->getTermId(),
+    'article_id' => (string)$block->getArticleId(),
+    'article_ids' => (string)$block->getArticleIds()
+];
+$class = null;
+if ($type) {
+    $class = 'KramKit\\Blog\\Block\\Widget\\' . $type->name;
+} elseif (in_array($mode, ['latest', 'popular', 'featured', 'path'], true)) {
+    $class = Placement::class;
+    $params['selection'] = $mode;
+}
+?>
+<div class="kkb-placement">
+    <?php if ($class): ?>
+        <?= /* @noEscape */ $block->getLayout()->createBlock($class, '', ['data' => $params])->toHtml() ?>
+    <?php endif; ?>
+</div>

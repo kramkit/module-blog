@@ -1,0 +1,27 @@
+<?php
+/** @var \KramKit\Blog\Block\Widget\Fragment $block */
+$data = $block->dataSet();
+$links = $block->links();
+$term = $data['term'];
+$image = $links->image($term['image']);
+$bio = $block->snippet($term['description'], 240);
+?>
+<section class="kkb kkb-strip kkb-widget kkb-widget--author" aria-label="<?= $block->escapeHtmlAttr($data['title']) ?>">
+    <h2><?= $block->escapeHtml($data['title']) ?></h2>
+    <header class="kkb-widget-profile">
+        <?php if ($image !== ''): ?>
+            <img class="kkb-widget-portrait" src="<?= $block->escapeUrl($image) ?>" alt="" loading="lazy" decoding="async">
+        <?php endif; ?>
+        <div>
+            <h3><a href="<?= $block->escapeUrl($links->term($term)) ?>"><?= $block->escapeHtml($term['name']) ?></a></h3>
+            <?php if ($bio !== ''): ?><p><?= $block->escapeHtml($bio) ?></p><?php endif; ?>
+        </div>
+    </header>
+    <ul role="list" class="kkb-widget-rows">
+        <?php foreach ($data['items'] as $article): ?>
+            <li class="kkb-widget-row">
+                <a href="<?= $block->escapeUrl($links->post($article)) ?>"><?= $block->escapeHtml($article['title']) ?></a>
+            </li>
+        <?php endforeach; ?>
+    </ul>
+</section>

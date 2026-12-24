@@ -1,0 +1,84 @@
+<?php
+/** @var \KramKit\Blog\Block\Adminhtml\Studio $block */
+$term = $block->termForm();
+$kind = $term['kind'];
+$id = (int) $term['id'];
+$kinds = $block->kinds();
+?>
+<div class="kkb-heading">
+    <div>
+        <a class="kkb-back" href="<?= $block->escapeUrl($block->url('term/index', ['kind' => $kind])) ?>"><?= $block->escapeHtml($kinds[$kind]) ?></a>
+        <h1><?= $block->escapeHtml($id ? $term['name'] : __('New term')) ?></h1>
+    </div>
+    <div class="kkb-heading-actions">
+        <?php if ($id && $block->can('delete')): ?>
+            <form method="post" action="<?= $block->escapeUrl($block->url('term/delete', ['id' => $id])) ?>"
+                  data-confirm="<?= $block->escapeHtmlAttr(__('Permanently delete this term?')) ?>">
+                <input type="hidden" name="form_key" value="<?= $block->escapeHtmlAttr($block->formKey()) ?>">
+                <button class="kkb-button kkb-danger" type="submit"><?= $block->escapeHtml(__('Delete term')) ?></button>
+            </form>
+        <?php endif; ?>
+        <button form="kkb-term-form" class="kkb-button kkb-primary" type="submit"><?= $block->escapeHtml(__('Save term')) ?></button>
+    </div>
+</div>
+<form id="kkb-term-form" class="kkb-editor-grid" method="post" action="<?= $block->escapeUrl($block->url('term/save', $id ? ['id' => $id] : [])) ?>">
+    <input type="hidden" name="form_key" value="<?= $block->escapeHtmlAttr($block->formKey()) ?>">
+    <input type="hidden" name="term[kind]" value="<?= $block->escapeHtmlAttr($kind) ?>">
+    <div class="kkb-stack">
+        <section class="kkb-card kkb-panel" aria-labelledby="kkb-term-title">
+            <h2 id="kkb-term-title"><?= $block->escapeHtml(__('Term details')) ?></h2>
+            <label class="kkb-field"><span><?= $block->escapeHtml(__('Name')) ?></span>
+                <input type="text" name="term[name]" maxlength="255" required value="<?= $block->escapeFormValue($term['name'] ?? '') ?>">
+            </label>
+            <label class="kkb-field"><span><?= $block->escapeHtml(__('URL key')) ?></span>
+                <input type="text" name="term[slug]" maxlength="180" pattern="[a-z0-9]+(?:-[a-z0-9]+)*" value="<?= $block->escapeFormValue($term['slug'] ?? '') ?>">
+                <small><?= $block->escapeHtml(__('Leave blank to generate from the name.')) ?></small>
+            </label>
+            <label class="kkb-field"><span><?= $block->escapeHtml(__('Description')) ?></span>
+                <textarea name="term[description]" rows="6" maxlength="15000"><?= $block->escapeFormValue($term['description'] ?? '') ?></textarea>
+            </label>
+            <label class="kkb-field"><span><?= $block->escapeHtml(__('Image media path or HTTPS URL')) ?></span>
+                <input type="text" name="term[image]" maxlength="1024" value="<?= $block->escapeFormValue($term['image'] ?? '') ?>">
+            </label>
+            <label class="kkb-field"><span><?= $block->escapeHtml(__('External link')) ?></span>
+                <input type="url" name="term[link]" maxlength="1024" value="<?= $block->escapeFormValue($term['link'] ?? '') ?>">
+            </label>
+        </section>
+        <section class="kkb-card kkb-panel" aria-labelledby="kkb-term-seo-title">
+            <h2 id="kkb-term-seo-title"><?= $block->escapeHtml(__('Search appearance')) ?></h2>
+            <label class="kkb-field"><span><?= $block->escapeHtml(__('Meta title')) ?></span>
+                <input type="text" name="term[meta_title]" maxlength="255" value="<?= $block->escapeFormValue($term['meta_title'] ?? '') ?>">
+            </label>
+            <label class="kkb-field"><span><?= $block->escapeHtml(__('Meta description')) ?></span>
+                <textarea name="term[meta_description]" rows="3" maxlength="1024"><?= $block->escapeFormValue($term['meta_description'] ?? '') ?></textarea>
+            </label>
+        </section>
+    </div>
+    <aside class="kkb-stack">
+        <section class="kkb-card kkb-panel" aria-labelledby="kkb-term-visibility-title">
+            <h2 id="kkb-term-visibility-title"><?= $block->escapeHtml(__('Visibility and order')) ?></h2>
+            <label class="kkb-check"><input type="checkbox" name="term[enabled]" value="1" <?= $term['enabled'] ? 'checked' : '' ?>><?= $block->escapeHtml(__('Enabled on storefront')) ?></label>
+            <label class="kkb-field"><span><?= $block->escapeHtml(__('Store views')) ?></span>
+                <select name="term[store_ids][]" multiple required size="5">
+                    <?php foreach ($block->storeOptions() as $key => $label): ?>
+                        <option value="<?= (int) $key ?>" <?= in_array($key, $block->ids($term['store_ids']), true) ? 'selected' : '' ?>><?= $block->escapeHtml($label) ?></option>
+                    <?php endforeach; ?>
+                </select>
+            </label>
+            <?php if ($kind === 'category'): ?>
+                <label class="kkb-field"><span><?= $block->escapeHtml(__('Parent category')) ?></span>
+                    <select name="term[parent_id]">
+                        <option value="0"><?= $block->escapeHtml(__('None')) ?></option>
+                        <?php foreach ($block->terms('category') as $parent): ?>
+                            <?php if ((int) $parent['id'] === $id) { continue; } ?>
+                            <option value="<?= (int) $parent['id'] ?>" <?= (int) ($term['parent_id'] ?? 0) === (int) $parent['id'] ? 'selected' : '' ?>><?= $block->escapeHtml($parent['name']) ?></option>
+                        <?php endforeach; ?>
+                    </select>
+                </label>
+            <?php endif; ?>
+            <label class="kkb-field"><span><?= $block->escapeHtml(__('Position')) ?></span>
+                <input type="number" min="0" max="4294967295" name="term[position]" value="<?= (int) ($term['position'] ?? 0) ?>">
+            </label>
+        </section>
+    </aside>
+</form>

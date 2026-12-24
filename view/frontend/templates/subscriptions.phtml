@@ -1,0 +1,23 @@
+<?php
+/** @var \KramKit\Blog\Block\Subscriptions $block */
+?>
+<?php if ($block->enabled()): ?>
+    <section class="kkb-subscriptions" aria-labelledby="kkb-subscription-title">
+        <div>
+            <h2 id="kkb-subscription-title"><?= $block->escapeHtml(__('Get new articles by email')) ?></h2>
+            <p><?= $block->escapeHtml(__('Confirm your email to subscribe. Each article email includes an unsubscribe link.')) ?></p>
+        </div>
+        <form method="post" action="<?= $block->escapeUrl($block->signupUrl()) ?>">
+            <?= /* @noEscape */ $block->getBlockHtml('formkey') ?>
+            <label for="kkb-subscribe-email"><?= $block->escapeHtml(__('Email address')) ?></label>
+            <div class="kkb-subscription-controls">
+                <input type="email" name="email" id="kkb-subscribe-email" maxlength="254" autocomplete="email" required>
+                <button type="submit" class="kkb-button"><?= $block->escapeHtml(__('Subscribe')) ?></button>
+            </div>
+            <label class="kkb-subscription-consent">
+                <input type="checkbox" name="consent" value="1" required>
+                <span><?= $block->escapeHtml(__('I agree to receive new article emails from this blog.')) ?></span>
+            </label>
+        </form>
+    </section>
+<?php endif; ?>

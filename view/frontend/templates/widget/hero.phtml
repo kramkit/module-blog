@@ -1,0 +1,31 @@
+<?php
+/** @var \KramKit\Blog\Block\Widget\Fragment $block */
+$data = $block->dataSet();
+$links = $block->links();
+$article = $data['items'][0];
+$image = $links->image($article['image']);
+$summary = $block->snippet($article['excerpt'], 240);
+?>
+<section class="kkb kkb-strip kkb-widget kkb-widget--hero" aria-label="<?= $block->escapeHtmlAttr($data['title']) ?>">
+    <article class="kkb-widget-hero<?= $image !== '' ? ' kkb-widget-hero--media' : '' ?>">
+        <div class="kkb-widget-hero-copy">
+            <h2 class="kkb-widget-eyebrow"><?= $block->escapeHtml($data['title']) ?></h2>
+            <h3 class="kkb-widget-hero-title">
+                <a href="<?= $block->escapeUrl($links->post($article)) ?>"><?= $block->escapeHtml($article['title']) ?></a>
+            </h3>
+            <?php if ($summary !== ''): ?>
+                <p><?= $block->escapeHtml($summary) ?></p>
+            <?php endif; ?>
+            <p class="kkb-widget-meta">
+                <time datetime="<?= $block->escapeHtmlAttr(str_replace(' ', 'T', $article['publish_at']) . 'Z') ?>">
+                    <?= $block->escapeHtml($block->articleDate($article['publish_at'])) ?>
+                </time>
+                <span><?= $block->escapeHtml(__('%1 min read', $article['minutes'])) ?></span>
+            </p>
+        </div>
+        <?php if ($image !== ''): ?>
+            <img class="kkb-widget-cover" src="<?= $block->escapeUrl($image) ?>"
+                 alt="<?= $block->escapeHtmlAttr($article['image_alt']) ?>" decoding="async">
+        <?php endif; ?>
+    </article>
+</section>

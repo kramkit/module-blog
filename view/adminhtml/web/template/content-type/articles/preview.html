@@ -1,0 +1,26 @@
+<div class="pagebuilder-content-type" event="{ mouseover: onMouseOver, mouseout: onMouseOut }, mouseoverBubble: false">
+    <div attr="data.main.attributes" css="data.main.css" ko-style="data.main.style">
+        <div class="kkb-stage">
+            <strong class="kkb-stage-name" translate="'KramKit Blog'"></strong>
+            <!-- ko if: data.main.attributes()['data-selection'] === 'path' -->
+            <span class="kkb-stage-label" translate="'Reading path'"></span>
+            <span class="kkb-stage-ids" text="data.main.attributes()['data-article-ids']"></span>
+            <span ifnot="data.main.attributes()['data-article-ids']" translate="'Enter 1–12 distinct article IDs to show a reading path.'"></span>
+            <!-- /ko -->
+            <!-- ko if: data.main.attributes()['data-selection'] !== 'path' -->
+            <span class="kkb-stage-label" text="data.main.attributes()['data-selection']"></span>
+            <span class="kkb-stage-ids" text="data.main.attributes()['data-article-ids']"></span>
+            <!-- ko if: data.main.attributes()['data-article-id'] -->
+            <span translate="'Article ID'"></span> <span text="data.main.attributes()['data-article-id']"></span>
+            <!-- /ko -->
+            <!-- ko if: data.main.attributes()['data-limit'] -->
+            <span translate="'Items'"></span> <span text="data.main.attributes()['data-limit']"></span>
+            <!-- /ko -->
+            <!-- ko if: Number(data.main.attributes()['data-term']) > 0 -->
+            <span translate="'Topic ID'"></span> <span text="data.main.attributes()['data-term']"></span>
+            <!-- /ko -->
+            <!-- /ko -->
+        </div>
+    </div>
+    <render args="getOptions().template"></render>
+</div>

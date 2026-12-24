@@ -1,0 +1,46 @@
+{
+    "kramkit_blog": {
+        "label": "KramKit Blog",
+        "category": "Content",
+        "template": "KramKit_Blog::elements/reading.phtml",
+        "content": {
+            "placement_mode": {
+                "type": "select",
+                "label": "Display",
+                "options": "KramKit\\Blog\\Model\\Source\\Selection",
+                "default_value": "latest"
+            },
+            "heading": {
+                "type": "text",
+                "label": "Heading",
+                "translate": true,
+                "attributes": {"maxlength": "100"}
+            },
+            "article_ids": {
+                "type": "text",
+                "label": "Article IDs in display order",
+                "show_if": {"placement_mode": ["path", "curated"]},
+                "attributes": {"required": true, "comment": "Enter 1–12 distinct IDs separated by commas."}
+            },
+            "article_id": {
+                "type": "number",
+                "label": "Article ID",
+                "show_if": {"placement_mode": ["shop", "hero"]},
+                "attributes": {"min": "1", "step": "1", "comment": "Required for Shop the guide. Leave blank for the latest featured article in a hero."}
+            },
+            "term_id": {
+                "type": "number",
+                "label": "Category, tag, series or author ID",
+                "show_if": {"placement_mode": ["latest", "popular", "featured", "hero", "headlines", "series", "author"]},
+                "attributes": {"min": "1", "step": "1", "comment": "An ordered series requires its series ID. An author spotlight requires its author ID."}
+            },
+            "limit": {
+                "type": "number",
+                "label": "Number of items",
+                "show_if": {"placement_mode": ["latest", "popular", "featured", "headlines", "series", "author", "categories", "topics", "archive", "discussion", "shop"]},
+                "default_value": 3,
+                "attributes": {"min": "1", "max": "12", "step": "1"}
+            }
+        }
+    }
+}

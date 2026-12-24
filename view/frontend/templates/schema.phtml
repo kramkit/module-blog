@@ -1,0 +1,7 @@
+<?php
+/** @var \KramKit\Blog\Block\View $block */
+$article = $block->structuredData();
+?>
+<?php if ($article !== ''): ?>
+    <script type="application/ld+json"><?= /* @noEscape */ $article ?></script>
+<?php endif; ?>

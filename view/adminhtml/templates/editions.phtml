@@ -1,0 +1,108 @@
+<?php
+/** @var \KramKit\Blog\Block\Adminhtml\Editions $block */
+/** @var \KramKit\Blog\Block\Adminhtml\Studio $editor */
+$editor = $block->getParentBlock();
+$article = $block->getData('article');
+if (!$article || empty($article['id']) || !$editor->can('studio')) {
+    return;
+}
+$panel = $block->editionPanel($article);
+$storeViews = $panel['stores'];
+$targets = array_filter($storeViews, static fn (array $store): bool => $store['can_create']);
+$publisher = $editor->can('publish');
+$canCreate = $article['status'] !== 'published' || $article['translation_key'] !== '' || $publisher;
+$statuses = $editor->statuses();
+$switch = $panel['switch'];
+$formUrl = $block->escapeUrl($editor->url('post/edition', ['id' => $article['id']]));
+$formKey = $block->escapeHtmlAttr($editor->formKey());
+?>
+<section class="kkb-card kkb-panel kkb-editions" aria-labelledby="kkb-editions-title" id="store-view-editions">
+    <h2 id="kkb-editions-title"><?= $block->escapeHtml(__('Store view editions')) ?></h2>
+    <p class="kkb-callout" role="alert" tabindex="-1" data-save-edition-edits hidden>
+        <?= $block->escapeHtml(__('Save your article changes before creating or publishing an edition.')) ?>
+        <a href="#kkb-post-form"><?= $block->escapeHtml(__('Return to article')) ?></a>
+    </p>
+    <?php if (!$storeViews): ?>
+        <p><?= $block->escapeHtml(__('Create a storefront store view in Magento to manage editions.')) ?></p>
+    <?php else: ?>
+        <dl class="kkb-edition-list">
+            <?php foreach ($storeViews as $store): ?>
+                <div class="kkb-edition-row">
+                    <dt>
+                        <strong><?= $block->escapeHtml($store['name']) ?></strong>
+                        <small class="kkb-muted"><?= $block->escapeHtml($store['code']) ?><?php if ($store['locale'] !== ''): ?> · <?= $block->escapeHtml($store['locale']) ?><?php endif; ?><?php if (!$store['active']): ?> · <?= $block->escapeHtml(__('Inactive')) ?><?php endif; ?></small>
+                    </dt>
+                    <dd>
+                        <?php if (!$store['articles']): ?>
+                            <span class="kkb-muted"><?= $block->escapeHtml(__('No edition')) ?></span>
+                        <?php else: ?>
+                            <ul class="kkb-edition-articles">
+                                <?php foreach ($store['articles'] as $member): ?>
+                                    <?php $current = $member['id'] === $article['id']; ?>
+                                    <?php $state = $editor->workflow($member); ?>
+                                    <li>
+                                        <?php if ($current): ?>
+                                            <span aria-current="page"><?= $block->escapeHtml(__('This article')) ?></span>
+                                        <?php else: ?>
+                                            <a href="<?= $block->escapeUrl($editor->url('post/edit', ['id' => $member['id']]) . '#store-view-editions') ?>"><?= $block->escapeHtml($member['title']) ?></a>
+                                        <?php endif; ?>
+                                        <span class="kkb-state kkb-state-<?= $block->escapeHtmlAttr($state) ?>"><?= $block->escapeHtml($statuses[$state] ?? $state) ?></span>
+                                        <?php if (count($member['store_ids']) > 1 || in_array(0, $member['store_ids'], true)): ?>
+                                            <small class="kkb-muted"><?= $block->escapeHtml(__('Shared coverage')) ?></small>
+                                        <?php endif; ?>
+                                    </li>
+                                <?php endforeach; ?>
+                            </ul>
+                        <?php endif; ?>
+                    </dd>
+                </div>
+            <?php endforeach; ?>
+        </dl>
+    <?php endif; ?>
+    <?php if ($targets && $canCreate): ?>
+        <form class="kkb-edition-create" method="post" action="<?= $formUrl ?>">
+            <input type="hidden" name="form_key" value="<?= $formKey ?>">
+            <input type="hidden" name="edition[operation]" value="create">
+            <input type="hidden" name="edition[version]" value="<?= (int)$article['version'] ?>">
+            <p><?= $block->escapeHtml(__('Start with a copy of the saved article and translate it in its own draft. Storefront coverage changes when you publish and adjust assignments.')) ?></p>
+            <div class="kkb-inline">
+                <label for="kkb-edition-target"><?= $block->escapeHtml(__('Target store view')) ?></label>
+                <select id="kkb-edition-target" name="edition[target]" required>
+                    <option value=""><?= $block->escapeHtml(__('Choose a store view')) ?></option>
+                    <?php foreach ($targets as $id => $store): ?>
+                        <option value="<?= (int)$id ?>"><?= $block->escapeHtml(__('%1 (%2)', $store['name'], $store['code'])) ?></option>
+                    <?php endforeach; ?>
+                </select>
+                <button type="submit" class="kkb-button"><?= $block->escapeHtml(__('Create edition draft')) ?></button>
+            </div>
+        </form>
+    <?php elseif ($targets): ?>
+        <p><?= $block->escapeHtml(__('A publisher can start the edition family for this published article.')) ?></p>
+    <?php endif; ?>
+    <?php if ($switch && $publisher): ?>
+        <?php $target = $storeViews[$switch['target']]; ?>
+        <details class="kkb-edition-switch">
+            <summary><?= $block->escapeHtml(__('Switch published coverage for %1', $target['name'])) ?></summary>
+            <form method="post" action="<?= $formUrl ?>">
+                <input type="hidden" name="form_key" value="<?= $formKey ?>">
+                <input type="hidden" name="edition[operation]" value="switch">
+                <input type="hidden" name="edition[version]" value="<?= (int)$article['version'] ?>">
+                <input type="hidden" name="edition[source]" value="<?= (int)$switch['source']['id'] ?>">
+                <input type="hidden" name="edition[source_version]" value="<?= (int)$switch['source']['version'] ?>">
+                <p><?= $block->escapeHtml(__(
+                    'Publish this saved edition now for %1 and remove that store view from “%2”. The previous article URL will stop opening in %1.',
+                    $target['name'],
+                    $switch['source']['title']
+                )) ?></p>
+                <?php if (in_array(0, $switch['source']['store_ids'], true)): ?>
+                    <p><?= $block->escapeHtml(__('The previous article keeps the other existing store views. Assign future store views to it manually.')) ?></p>
+                <?php endif; ?>
+                <label class="kkb-check">
+                    <input type="checkbox" name="edition[confirm]" value="1" required>
+                    <?= $block->escapeHtml(__('I reviewed the saved edition and confirm this coverage change.')) ?>
+                </label>
+                <button type="submit" class="kkb-button kkb-primary"><?= $block->escapeHtml(__('Publish and switch coverage')) ?></button>
+            </form>
+        </details>
+    <?php endif; ?>
+</section>
