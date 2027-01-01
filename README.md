@@ -1,5 +1,7 @@
 # KramKit Blog
 
+> [Guided demo](https://kramkit.com/extensions/blog/#demo) · [Screenshots](https://kramkit.com/extensions/blog/#extension-screenshots-title) · [Installation](https://kramkit.com/extensions/blog/#installation) · [Check compatibility](https://kramkit.com/tools/compatibility/) · [Request a free assessment](https://kramkit.com/assessment/?service=install&module=blog)
+
 A Magento editorial workspace and storefront for product guides, news and ordered reading series.
 
 ## Start here
