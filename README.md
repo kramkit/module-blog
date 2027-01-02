@@ -2,6 +2,12 @@
 
 > [Guided demo](https://kramkit.com/extensions/blog/#demo) · [Screenshots](https://kramkit.com/extensions/blog/#extension-screenshots-title) · [Installation](https://kramkit.com/extensions/blog/#installation) · [Check compatibility](https://kramkit.com/tools/compatibility/) · [Request a free assessment](https://kramkit.com/assessment/?service=install&module=blog)
 
+## 1.3.2-rc.1 · Staging release
+
+Category filters keep their display order while avoiding repeated visits to categories reached through multiple branches.
+
+Test on a staging copy before production use. Use the normal Magento deployment process and clean the affected caches.
+
 A Magento editorial workspace and storefront for product guides, news and ordered reading series.
 
 ## Start here
