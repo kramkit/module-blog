@@ -259,13 +259,15 @@ class Library
     {
         $ids = [$term['id']];
         if ($term['kind'] === 'category') {
+            $seen = [$term['id'] => true];
             $children = [];
             foreach ($terms as $entry) {
                 $children[$entry['parent_id']][] = $entry['id'];
             }
             for ($i = 0; isset($ids[$i]); $i++) {
                 foreach ($children[$ids[$i]] ?? [] as $child) {
-                    if (!in_array($child, $ids, true)) {
+                    if (!isset($seen[$child])) {
+                        $seen[$child] = true;
                         $ids[] = $child;
                     }
                 }

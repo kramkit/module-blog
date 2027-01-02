@@ -1,5 +1,11 @@
 # KramKit Blog release notes
 
+## 1.3.2-rc.1
+
+Category filters keep their display order while avoiding repeated visits to categories reached through multiple branches.
+
+Use the normal Magento deployment process and clean the affected caches. Verify this prerelease in staging.
+
 ## 1.3.1
 
 - Added an index on status, publication time and article ID so recent results can be read in stable order without sorting all matches.
